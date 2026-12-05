@@ -1,4 +1,5 @@
 "use client";
+import { DocumentArrowDownIcon } from "@heroicons/react/24/outline";
 import { SocialIcon } from "react-social-icons";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -34,8 +35,22 @@ function Header({ socials }: HeaderProps) {
         animate={{ x: 0, opacity: 1, scale: 1 }}
         style={{ willChange: "transform" }}
         transition={{ duration: 1.5 }}
-        className="flex flex-row items-center"
+        className="flex flex-row items-center gap-4"
       >
+        <a
+          href="/api/case-study?download=1"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1.5 cursor-pointer text-secondary hover:text-primary transition-colors"
+          aria-label="Download Case Study PDF"
+          title="Download Case Study PDF"
+        >
+          <DocumentArrowDownIcon className="w-5 h-5" />
+          <span className="uppercase hidden md:inline-flex text-sm">
+            Case Study PDF
+          </span>
+        </a>
+
         <Link
           href="/#contact"
           className="flex items-center cursor-pointer"
