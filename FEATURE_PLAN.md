@@ -5,19 +5,17 @@
 > 2. **Verify Before Marking Done:** Only mark an item `[x]` after the code is written and passes `pnpm lint` and `pnpm build` (plus `pnpm typegen` if Sanity schemas changed).
 > 3. **Stop, Review & Push Gate:** As soon as a step is fully done and marked `[x]` in this file, **STOP immediately**. Ask the user to review the changes and push to Git. Do **not** proceed to the next step until the user explicitly confirms.
 > 4. **Stack & Design Constraints:** Stay on Next.js `15.5.15` (App Router) and Sanity v4. Keep TypeScript `strict` compliant and use `pnpm` for all package commands.
+> 5. **Separation of Concerns:** Keep Route Handlers thin, extract data/business logic into `app/lib/`, and split multi-part UI into focused subcomponents under `app/components/<Feature>/` with an `index.ts` barrel export.
 
 ---
 
 ## Step 1: Editorial Light Case Study PDF Export
 **Goal:** Generate an A4 print-ready hardcopy PDF directly from Sanity data (`images[]` in Studio order, handling 0/1/2/3+ images gracefully) with QR codes to live builds.
 
-- [x] Create PDF data types (`app/lib/pdf/types.ts`)
+- [x] Create PDF data types (`app/lib/pdf/types.ts`), styles (`app/lib/pdf/styles.ts`), and Sanity data loader (`app/lib/pdf/getCaseStudyData.ts`)
 - [x] Create Markdown-to-PDF block parser (`app/lib/pdf/markdownToBlocks.ts`)
-- [x] Build Editorial Light A4 PDF layout (`app/lib/pdf/CaseStudyDocument.tsx`)
-  - Cover & Bio page (navy header band, bio, recent experience, core skills)
-  - Project Case Study pages (1 A4 page per project, adaptive 0/1/2/3+ image grid, summary, tech chips, QR code)
-  - Contact & Portfolio QR closing page
-- [x] Create cached PDF Route Handler (`app/api/case-study/route.ts`) supporting full portfolio and `?slug=` single-project exports
+- [x] Build modular Editorial Light A4 PDF components (`app/lib/pdf/components/CoverPage.tsx`, `ProjectCaseStudyPage.tsx`, `ContactPage.tsx`, `PdfFooter.tsx`, and orchestrator `CaseStudyDocument.tsx`)
+- [x] Create thin cached PDF Route Handler (`app/api/case-study/route.ts`) supporting full portfolio and `?slug=` single-project exports
 - [x] Install dependencies: `pnpm add @react-pdf/renderer qrcode && pnpm add -D @types/qrcode`
 - [x] Add **Case Study PDF** download button to `app/components/Header.tsx`
 - [x] Add **Download Case Study PDF** button to `app/components/ProjectDetail/LinksCard.tsx`
@@ -29,10 +27,10 @@
 **Goal:** Add a floating agent button (bottom-right) that opens a slide-over AI drawer (also toggled by `⌘K` / `Ctrl+K`), answered strictly from live Sanity data.
 
 - [ ] Install AI SDK: `pnpm add @google/genai` and add `GEMINI_API_KEY` to `.env.local`
-- [ ] Create Sanity context serializer (`app/lib/ai/portfolioContext.ts`) using `fetchSanityData()` (`pageInfo`, `experiences`, `projects`, `skills`, `socials`)
-- [ ] Create streaming chat Route Handler (`app/api/chat/route.ts`) with Gemini 2.5 Flash, strict Sanity-only grounding prompt, and basic rate limiting
-- [ ] Build `app/components/AiAssistantDrawer.tsx` (floating agent button + slide-over drawer with `⌘K` / `Ctrl+K` toggle, **Ask AI** chat with 1-tap starter prompts, and **Quick Actions** for project jump & PDF download)
-- [ ] Mount `AiAssistantDrawer` in `app/(user)/layout.tsx`
+- [x] Create Sanity context serializer (`app/lib/ai/portfolioContext.ts`) and rate limiter (`app/lib/ai/rateLimit.ts`)
+- [x] Create streaming chat Route Handler (`app/api/chat/route.ts`) with `gemini-3.8-flash`, strict Sanity-only grounding prompt, and IP rate limiting
+- [x] Build modular `app/components/AiAssistant/` (`AiAssistantDrawer.tsx`, `ChatTab.tsx`, `QuickActionsTab.tsx`, `chatMarkdown.tsx`, `types.ts`, `index.ts`)
+- [x] Mount `AiAssistantDrawer` in `app/(user)/layout.tsx`
 - [ ] Verify `pnpm lint` and `pnpm build`, then test AI responses against Sanity data
 
 ---
