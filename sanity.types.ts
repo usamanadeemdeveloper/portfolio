@@ -289,6 +289,37 @@ export type SanityAssetSourceData = {
 
 export type AllSanitySchemaTypes = Projects | Social | Experience | Skill | PageInfo | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageHotspot | SanityImageCrop | SanityFileAsset | SanityImageAsset | SanityImageMetadata | Geopoint | Slug | SanityAssetSourceData;
 export declare const internalGroqTypeReferenceTo: unique symbol;
+// Source: app/lib/pdf/getCaseStudyData.ts
+// Variable: CASE_STUDY_PROJECTS_QUERY
+// Query: *[_type == "projects" && (!defined($slug) || slug.current == $slug)] | order(year desc, _createdAt desc) {    _id,    title,    slug,    summary,    linkToBuild,    coreTech,    year,    platform,    images,    technologies[]->{      _id,      title    }  }
+export type CASE_STUDY_PROJECTS_QUERYResult = Array<{
+  _id: string;
+  title: string | null;
+  slug: Slug | null;
+  summary: string | null;
+  linkToBuild: string | null;
+  coreTech: string | null;
+  year: number | null;
+  platform: string | null;
+  images: Array<{
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+    _key: string;
+  }> | null;
+  technologies: Array<{
+    _id: string;
+    title: string | null;
+  }> | null;
+}>;
+
 // Source: sanity/lib/getExperience.ts
 // Variable: EXPERIENCE_QUERY
 // Query: *[_type == "experience"] | order(    isCurrentlyWorkingHere desc,     dateEnded desc,     dateStarted desc  ) {    _id,    jobTitle,    companyName,    companyImage,    dateStarted,    dateEnded,    isCurrentlyWorkingHere,    points,    technologies[]->{      _id,      image,      title,      progress,    }  }
@@ -515,6 +546,7 @@ export type GetSocialsResult = Array<{
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
+    "\n  *[_type == \"projects\" && (!defined($slug) || slug.current == $slug)] | order(year desc, _createdAt desc) {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    coreTech,\n    year,\n    platform,\n    images,\n    technologies[]->{\n      _id,\n      title\n    }\n  }\n": CASE_STUDY_PROJECTS_QUERYResult;
     "\n  *[_type == \"experience\"] | order(\n    isCurrentlyWorkingHere desc, \n    dateEnded desc, \n    dateStarted desc\n  ) {\n    _id,\n    jobTitle,\n    companyName,\n    companyImage,\n    dateStarted,\n    dateEnded,\n    isCurrentlyWorkingHere,\n    points,\n    technologies[]->{\n      _id,\n      image,\n      title,\n      progress,\n    }\n  }\n": EXPERIENCE_QUERYResult;
     "*[_type == \"pageInfo\"][0]": GetPageInfoResult;
     "\n  *[_type == \"projects\" && slug.current == $slug][0] {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    seoDescription,\n    images,\n    coreTech,\n    year,\n    platform,\n    technologies[]->{\n      _id,\n      title,\n      image\n    }\n  }\n": PROJECT_BY_SLUG_QUERYResult;
