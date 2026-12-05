@@ -26,12 +26,12 @@
 ## Step 2: Sanity-Grounded Floating AI Assistant Drawer (`⌘K`)
 **Goal:** Add a floating agent button (bottom-right) that opens a slide-over AI drawer (also toggled by `⌘K` / `Ctrl+K`), answered strictly from live Sanity data.
 
-- [ ] Install AI SDK: `pnpm add @google/genai` and add `GEMINI_API_KEY` to `.env.local`
+- [x] Install AI SDK: `pnpm add @google/genai` and add `GEMINI_API_KEY` to `.env.local`
 - [x] Create Sanity context serializer (`app/lib/ai/portfolioContext.ts`) and rate limiter (`app/lib/ai/rateLimit.ts`)
-- [x] Create streaming chat Route Handler (`app/api/chat/route.ts`) with `gemini-3.8-flash`, strict Sanity-only grounding prompt, and IP rate limiting
-- [x] Build modular `app/components/AiAssistant/` (`AiAssistantDrawer.tsx`, `ChatTab.tsx`, `QuickActionsTab.tsx`, `chatMarkdown.tsx`, `types.ts`, `index.ts`)
+- [x] Create streaming chat Route Handler (`app/api/chat/route.ts`) with `gemini-3.5-flash-lite`, `ThinkingLevel.MINIMAL`, strict Sanity-only grounding prompt, and IP rate limiting
+- [x] Build modular `app/components/AiAssistant/` (`AiAssistantDrawer.tsx`, `ChatTab.tsx`, `QuickActionsTab.tsx`, `chatMarkdown.tsx`, `types.ts`, `index.ts`) with custom robot avatar (`public/ai-avatar.jpeg`)
 - [x] Mount `AiAssistantDrawer` in `app/(user)/layout.tsx`
-- [ ] Verify `pnpm lint` and `pnpm build`, then test AI responses against Sanity data
+- [x] Verify `pnpm lint` and `pnpm build`, then test AI responses against Sanity data
 
 ---
 

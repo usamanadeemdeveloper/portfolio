@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { SanityLive } from "@/sanity/lib/live";
 import getPageInfo from "@/sanity/lib/getPageInfo";
 import { urlFor } from "@/sanity/lib/image";
+import getProjects from "@/sanity/lib/getProjects";
+import AiAssistantDrawer from "@/app/components/AiAssistantDrawer";
 
 export async function generateMetadata(): Promise<Metadata> {
   const pageInfo = await getPageInfo();
@@ -47,14 +49,30 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [pageInfo, projects] = await Promise.all([
+    getPageInfo(),
+    getProjects(),
+  ]);
+
+  const projectShortcuts = (projects ?? [])
+    .filter((p) => Boolean(p.title && p.slug?.current))
+    .map((p) => ({
+      title: p.title!,
+      slug: p.slug!.current!,
+    }));
+
   return (
     <>
       <main className="flex-1">{children}</main>
+      <AiAssistantDrawer
+        ownerName={pageInfo?.name || "Usama Nadeem"}
+        projects={projectShortcuts}
+      />
       <SanityLive />
     </>
   );
