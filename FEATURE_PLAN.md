@@ -28,12 +28,12 @@
 ## Step 2: Sanity-Grounded Floating AI Assistant Drawer (`⌘K`)
 **Goal:** Add a floating agent button (bottom-right) that opens a slide-over AI drawer (also toggled by `⌘K` / `Ctrl+K`), answered strictly from live Sanity data.
 
-- [ ] Install AI SDK: `pnpm add @google/genai` and add `GEMINI_API_KEY` to `.env.local`
-- [ ] Create Sanity context serializer (`app/lib/ai/portfolioContext.ts`) using `fetchSanityData()` (`pageInfo`, `experiences`, `projects`, `skills`, `socials`)
-- [ ] Create streaming chat Route Handler (`app/api/chat/route.ts`) with Gemini 2.5 Flash, strict Sanity-only grounding prompt, and basic rate limiting
-- [ ] Build `app/components/AiAssistantDrawer.tsx` (floating agent button + slide-over drawer with `⌘K` / `Ctrl+K` toggle, **Ask AI** chat with 1-tap starter prompts, and **Quick Actions** for project jump & PDF download)
-- [ ] Mount `AiAssistantDrawer` in `app/(user)/layout.tsx`
-- [ ] Verify `pnpm lint` and `pnpm build`, then test AI responses against Sanity data
+- [x] Install AI SDK: `pnpm add @google/genai` and add `GEMINI_API_KEY` to `.env.local`
+- [x] Create Sanity context serializer (`app/lib/ai/portfolioContext.ts`) and rate limiter (`app/lib/ai/rateLimit.ts`)
+- [x] Create streaming chat Route Handler (`app/api/chat/route.ts`) with `gemini-3.5-flash-lite`, `ThinkingLevel.MINIMAL`, strict Sanity-only grounding prompt, and IP rate limiting
+- [x] Build modular `app/components/AiAssistant/` (`AiAssistantDrawer.tsx`, `ChatTab.tsx`, `QuickActionsTab.tsx`, `chatMarkdown.tsx`, `types.ts`, `index.ts`) with custom robot avatar (`public/ai-avatar.jpeg`)
+- [x] Mount `AiAssistantDrawer` in `app/(user)/layout.tsx`
+- [x] Verify `pnpm lint` and `pnpm build`, then test AI responses against Sanity data
 
 ---
 

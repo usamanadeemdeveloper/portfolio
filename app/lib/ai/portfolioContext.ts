@@ -1,0 +1,136 @@
+import { fetchSanityData } from "@/sanity/lib/fetchSanityData";
+
+function formatExperienceDate(dateStr?: string | null): string {
+  if (!dateStr) return "";
+  const parsed = new Date(dateStr);
+  if (Number.isNaN(parsed.getTime())) return dateStr;
+  return parsed.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+}
+
+const CONTEXT_TTL_MS = 5 * 60 * 1000;
+let cachedContext: {
+  ownerName: string;
+  contextText: string;
+  expiresAt: number;
+} | null = null;
+
+export async function buildPortfolioContext(): Promise<{
+  ownerName: string;
+  contextText: string;
+}> {
+  if (cachedContext && Date.now() < cachedContext.expiresAt) {
+    return {
+      ownerName: cachedContext.ownerName,
+      contextText: cachedContext.contextText,
+    };
+  }
+
+  const { pageInfo, experiences, projects, skills, socials } =
+    await fetchSanityData();
+
+  const ownerName = pageInfo?.name || "Usama Nadeem";
+  const siteUrl =
+    pageInfo?.canonicalUrl?.replace(/\/$/, "") ||
+    "https://usamanadeem.vercel.app";
+
+  const lines: string[] = [];
+
+  lines.push(`# Profile`);
+  lines.push(`Name: ${ownerName}`);
+  if (pageInfo?.role) lines.push(`Role: ${pageInfo.role}`);
+  if (pageInfo?.availability)
+    lines.push(`Availability: ${pageInfo.availability}`);
+  if (pageInfo?.experienceYears) {
+    lines.push(
+      `Experience: ${pageInfo.experienceYears} ${pageInfo.experienceLabel || "Years"}`
+    );
+  }
+  if (pageInfo?.address) lines.push(`Location: ${pageInfo.address}`);
+  if (pageInfo?.email) lines.push(`Email: ${pageInfo.email}`);
+  if (pageInfo?.phoneNumber) lines.push(`Phone: ${pageInfo.phoneNumber}`);
+  if (pageInfo?.responseTime)
+    lines.push(`Response Time: ${pageInfo.responseTime}`);
+  lines.push(`Portfolio URL: ${siteUrl}`);
+  lines.push(`Full Case Study PDF: ${siteUrl}/api/case-study?download=1`);
+  if (pageInfo?.backgroundInformation) {
+    lines.push(`Bio: ${pageInfo.backgroundInformation}`);
+  }
+
+  if (skills && skills.length > 0) {
+    lines.push(`\n# Skills`);
+    lines.push(
+      skills
+        .map((s) =>
+          s.progress != null ? `${s.title} (${s.progress}%)` : s.title
+        )
+        .filter(Boolean)
+        .join(", ")
+    );
+  }
+
+  if (experiences && experiences.length > 0) {
+    lines.push(`\n# Work Experience`);
+    for (const exp of experiences) {
+      const start = formatExperienceDate(exp.dateStarted);
+      const end = exp.isCurrentlyWorkingHere
+        ? "Present"
+        : formatExperienceDate(exp.dateEnded);
+      const dates = start || end ? ` (${start} - ${end})` : "";
+      const techs = (exp.technologies ?? [])
+        .map((t) => t?.title)
+        .filter(Boolean)
+        .join(", ");
+      lines.push(`- ${exp.jobTitle} at ${exp.companyName}${dates}`);
+      if (techs) lines.push(`  Technologies: ${techs}`);
+      if (exp.points && exp.points.length > 0) {
+        for (const pt of exp.points) {
+          lines.push(`  * ${pt}`);
+        }
+      }
+    }
+  }
+
+  if (projects && projects.length > 0) {
+    lines.push(`\n# Projects`);
+    for (const proj of projects) {
+      const slug = proj.slug?.current;
+      const techs = (proj.technologies ?? [])
+        .map((t) => t?.title)
+        .filter(Boolean)
+        .join(", ");
+      lines.push(`- ${proj.title || "Untitled Project"}`);
+      if (slug) {
+        lines.push(`  Case Study Page: /projects/${slug}`);
+        lines.push(
+          `  Single-Project PDF: /api/case-study?slug=${slug}&download=1`
+        );
+      }
+      if (proj.linkToBuild) lines.push(`  Live URL: ${proj.linkToBuild}`);
+      if (techs) lines.push(`  Tech Stack: ${techs}`);
+      if (proj.summary) {
+        lines.push(`  Summary: ${proj.summary.slice(0, 1200)}`);
+      }
+    }
+  }
+
+  if (socials && socials.length > 0) {
+    lines.push(`\n# Social Links`);
+    for (const s of socials) {
+      if (s.title && s.url) {
+        lines.push(`- ${s.title}: ${s.url}`);
+      }
+    }
+  }
+
+  const result = {
+    ownerName,
+    contextText: lines.join("\n"),
+  };
+
+  cachedContext = {
+    ...result,
+    expiresAt: Date.now() + CONTEXT_TTL_MS,
+  };
+
+  return result;
+}
