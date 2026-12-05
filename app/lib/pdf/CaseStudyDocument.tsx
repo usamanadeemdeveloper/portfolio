@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
   },
   sideCol: {
     flex: 0.9,
-    justifyContent: "space-between",
+    justifyContent: "flex-start",
   },
   blockHeading: {
     fontSize: 10,
@@ -500,14 +500,14 @@ function ProjectCaseStudyPage({
             blocks.map((block, i) => {
               if (block.type === "heading") {
                 return (
-                  <Text key={i} style={styles.blockHeading}>
+                  <Text key={i} style={styles.blockHeading} minPresenceAhead={24}>
                     {block.text}
                   </Text>
                 );
               }
               if (block.type === "bullet") {
                 return (
-                  <View key={i} style={styles.bulletRow}>
+                  <View key={i} style={styles.bulletRow} wrap={false}>
                     <Text style={styles.bulletDot}>•</Text>
                     <Text style={styles.bulletText}>{block.text}</Text>
                   </View>
