@@ -11,6 +11,7 @@
     "typegen": "sanity schema extract && sanity typegen generate"
   },
   "dependencies": {
+    "@google/genai": "^3.7.0",
     "@heroicons/react": "^2.2.0",
     "@react-pdf/renderer": "^4.9.2",
     "@sanity/client": "^7.11.2",
