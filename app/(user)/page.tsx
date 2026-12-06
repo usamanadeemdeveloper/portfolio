@@ -5,12 +5,13 @@ import Header from "../components/Header";
 import Hero from "../components/Hero";
 import Projects from "../components/Projects";
 import Skills from "../components/Skills";
+import Testimonials from "../components/Testimonials";
 import WorkExperience from "../components/WorkExperience";
 import { fetchSanityData } from "@/sanity/lib/fetchSanityData";
 import { ArrowUpIcon } from "@sanity/icons";
 
 export default async function Home() {
-  const { socials, pageInfo, experiences, skills, projects } =
+  const { socials, pageInfo, experiences, skills, projects, testimonials } =
     await fetchSanityData();
 
   return (
@@ -47,6 +48,19 @@ export default async function Home() {
         className="snap-start min-h-screen flex items-center"
       >
         <Projects projects={projects} />
+      </section>
+
+      <section
+        id="testimonials"
+        className="snap-center min-h-screen flex items-center"
+      >
+        <Testimonials
+          testimonials={testimonials ?? []}
+          projects={(projects ?? []).map((p) => ({
+            _id: p._id,
+            title: p.title,
+          }))}
+        />
       </section>
 
       <section

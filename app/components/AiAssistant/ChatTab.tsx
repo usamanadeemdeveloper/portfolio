@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import {
   CalendarDaysIcon,
+  ChatBubbleBottomCenterTextIcon,
   CheckIcon,
   ChevronRightIcon,
   ClipboardDocumentIcon,
@@ -16,6 +18,10 @@ import {
 } from "@heroicons/react/24/outline";
 import { chatMarkdownComponents } from "./chatMarkdown";
 import { ChatMessage } from "./types";
+import {
+  dispatchOpenReviewModal,
+  ReviewPrefillPayload,
+} from "@/app/lib/testimonials/reviewBridge";
 
 type StarterPrompt = {
   id: string;
@@ -32,6 +38,7 @@ type ChatTabProps = {
   error: string | null;
   onInputChange: (value: string) => void;
   onSendMessage: (text: string) => void;
+  onCloseDrawer: () => void;
 };
 
 const PROMPT_ICONS: Record<string, typeof UserIcon> = {
@@ -39,7 +46,38 @@ const PROMPT_ICONS: Record<string, typeof UserIcon> = {
   projects: CodeBracketSquareIcon,
   availability: CalendarDaysIcon,
   contact: DocumentTextIcon,
+  testimonial: ChatBubbleBottomCenterTextIcon,
 };
+
+function parseTestimonialDraft(content: string): {
+  cleanContent: string;
+  draft: ReviewPrefillPayload | null;
+} {
+  const fullMatch = content.match(/\[\[TESTIMONIAL_DRAFT:(\{[\s\S]*?\})\]\]/);
+  if (fullMatch) {
+    const cleanContent = content.replace(fullMatch[0], "").trim();
+    try {
+      const parsed = JSON.parse(fullMatch[1]) as ReviewPrefillPayload;
+      if (parsed && typeof parsed.quote === "string" && parsed.quote.trim()) {
+        return { cleanContent, draft: parsed };
+      }
+    } catch {
+      return { cleanContent, draft: null };
+    }
+    return { cleanContent, draft: null };
+  }
+
+  // Hide partial tag while streaming
+  const partialIdx = content.indexOf("[[TESTIMONIAL_DRAFT");
+  if (partialIdx !== -1) {
+    return {
+      cleanContent: content.slice(0, partialIdx).trim(),
+      draft: null,
+    };
+  }
+
+  return { cleanContent: content, draft: null };
+}
 
 export function ChatTab({
   ownerName,
@@ -51,8 +89,11 @@ export function ChatTab({
   error,
   onInputChange,
   onSendMessage,
+  onCloseDrawer,
 }: ChatTabProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
@@ -62,6 +103,13 @@ export function ChatTab({
       return () => clearTimeout(timer);
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+  }, [input]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
@@ -74,6 +122,15 @@ export function ChatTab({
     onSendMessage(input);
   }
 
+  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if (!isStreaming && input.trim()) {
+        onSendMessage(input);
+      }
+    }
+  }
+
   async function handleCopy(text: string, idx: number) {
     try {
       await navigator.clipboard.writeText(text);
@@ -81,6 +138,19 @@ export function ChatTab({
       setTimeout(() => setCopiedIndex(null), 1600);
     } catch {
       // Ignore clipboard permission errors
+    }
+  }
+
+  function handleOpenDraftInForm(draft: ReviewPrefillPayload) {
+    dispatchOpenReviewModal({ ...draft, fromAi: true });
+    onCloseDrawer();
+
+    if (pathname === "/") {
+      document
+        .getElementById("testimonials")
+        ?.scrollIntoView({ behavior: "smooth" });
+    } else {
+      router.push("/#testimonials");
     }
   }
 
@@ -93,8 +163,8 @@ export function ChatTab({
               <p className="text-xs leading-relaxed text-white/75">
                 In a hurry? Ask anything about{" "}
                 <span className="font-medium text-white">{ownerName}</span>
-                &apos;s experience, stack, projects, or availability, or tap a
-                shortcut below:
+                &apos;s experience, stack, projects, or availability—or let AI
+                draft a testimonial for you:
               </p>
             </div>
             <div className="space-y-2">
@@ -132,6 +202,8 @@ export function ChatTab({
               );
             }
 
+            const { cleanContent, draft } = parseTestimonialDraft(msg.content);
+
             return (
               <div key={idx} className="flex items-start gap-2.5">
                 <Image
@@ -143,11 +215,34 @@ export function ChatTab({
                 />
 
                 <div className="group relative max-w-[85%] rounded-2xl rounded-tl-sm border border-white/10 bg-slate-900/80 px-3.5 py-2.5 text-xs leading-relaxed text-white/90 shadow-sm">
-                  {msg.content ? (
+                  {cleanContent || draft ? (
                     <div>
-                      <ReactMarkdown components={chatMarkdownComponents}>
-                        {msg.content}
-                      </ReactMarkdown>
+                      {cleanContent && (
+                        <ReactMarkdown components={chatMarkdownComponents}>
+                          {cleanContent}
+                        </ReactMarkdown>
+                      )}
+
+                      {draft && (
+                        <div className="mt-3 rounded-xl border border-blue-400/30 bg-blue-600/10 p-3 space-y-2.5">
+                          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-300">
+                            <SparklesIcon className="h-3.5 w-3.5 shrink-0 text-blue-400" />
+                            <span>Review Draft Ready</span>
+                          </div>
+                          <p className="text-[11px] italic text-white/75 line-clamp-3">
+                            &ldquo;{draft.quote}&rdquo;
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenDraftInForm(draft)}
+                            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-blue-500 transition-colors cursor-pointer"
+                          >
+                            <span>Open in Review Form</span>
+                            <ChevronRightIcon className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      )}
+
                       {isStreaming && isLastAssistant ? (
                         <span
                           aria-hidden="true"
@@ -157,7 +252,7 @@ export function ChatTab({
                         <div className="mt-1.5 flex justify-end">
                           <button
                             type="button"
-                            onClick={() => void handleCopy(msg.content, idx)}
+                            onClick={() => void handleCopy(cleanContent, idx)}
                             aria-label="Copy response"
                             title="Copy response"
                             className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] text-white/40 hover:bg-white/10 hover:text-white/80 transition-colors cursor-pointer"
@@ -199,26 +294,35 @@ export function ChatTab({
         <div ref={messagesEndRef} />
       </div>
 
-      <form onSubmit={handleSubmit} className="border-t border-white/10 p-4">
-        <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-1.5 pl-3.5 transition-all focus-within:border-blue-500/60 focus-within:ring-2 focus-within:ring-blue-500/15">
-          <input
+      <form
+        onSubmit={handleSubmit}
+        className="border-t border-white/15 bg-[#060C1A]/95 p-4"
+      >
+        <div className="flex items-end gap-2 rounded-2xl border border-white/20 bg-slate-900/90 p-2 pl-3.5 shadow-inner transition-all focus-within:border-blue-400/80 focus-within:bg-slate-900 focus-within:ring-2 focus-within:ring-blue-500/25">
+          <textarea
             ref={inputRef}
-            type="text"
+            rows={1}
             value={input}
             onChange={(e) => onInputChange(e.target.value)}
-            placeholder="Ask about skills, projects, availability..."
+            onKeyDown={handleKeyDown}
+            placeholder="Ask about skills, projects, or draft a review..."
             disabled={isStreaming}
-            className="flex-1 bg-transparent text-xs text-white placeholder-white/40 outline-none"
+            className="max-h-32 min-h-[24px] flex-1 resize-none bg-transparent py-1 text-sm leading-relaxed text-white placeholder-white/50 outline-none"
           />
           <button
             type="submit"
             disabled={isStreaming || !input.trim()}
             aria-label="Send message"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-600/25 hover:bg-blue-500 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             <PaperAirplaneIcon className="h-4 w-4" />
           </button>
         </div>
+        <p className="mt-1.5 px-1 text-[10px] text-white/40">
+          Press <kbd className="font-mono text-white/55">Enter</kbd> to send ·{" "}
+          <kbd className="font-mono text-white/55">Shift + Enter</kbd> for new
+          line
+        </p>
       </form>
     </>
   );

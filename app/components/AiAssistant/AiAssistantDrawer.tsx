@@ -12,6 +12,7 @@ import {
 import { ChatTab } from "./ChatTab";
 import { QuickActionsTab } from "./QuickActionsTab";
 import { AiAssistantDrawerProps, ChatMessage } from "./types";
+import { OPEN_AI_DRAWER_EVENT } from "@/app/lib/testimonials/reviewBridge";
 
 export default function AiAssistantDrawer({
   ownerName,
@@ -37,6 +38,10 @@ export default function AiAssistantDrawer({
         id: "contact",
         text: "How can I contact him or view his case studies?",
       },
+      {
+        id: "testimonial",
+        text: "Help me write & submit a testimonial",
+      },
     ],
     [firstName]
   );
@@ -49,6 +54,23 @@ export default function AiAssistantDrawer({
   const [error, setError] = useState<string | null>(null);
 
   const abortControllerRef = useRef<AbortController | null>(null);
+  const sendMessageRef = useRef<(text: string) => void>(() => {});
+
+  useEffect(() => {
+    const handleOpenDrawer = (e: Event) => {
+      const custom = e as CustomEvent<{ initialPrompt?: string } | undefined>;
+      setIsOpen(true);
+      setActiveTab("chat");
+      const initialPrompt = custom.detail?.initialPrompt?.trim();
+      if (initialPrompt) {
+        setTimeout(() => sendMessageRef.current(initialPrompt), 80);
+      }
+    };
+
+    window.addEventListener(OPEN_AI_DRAWER_EVENT, handleOpenDrawer);
+    return () =>
+      window.removeEventListener(OPEN_AI_DRAWER_EVENT, handleOpenDrawer);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -187,6 +209,10 @@ export default function AiAssistantDrawer({
       setIsStreaming(false);
     }
   }
+
+  sendMessageRef.current = (text: string) => {
+    void sendMessage(text);
+  };
 
   return (
     <>
@@ -328,6 +354,7 @@ export default function AiAssistantDrawer({
                   error={error}
                   onInputChange={setInput}
                   onSendMessage={(text) => void sendMessage(text)}
+                  onCloseDrawer={() => setIsOpen(false)}
                 />
               ) : (
                 <QuickActionsTab

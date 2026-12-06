@@ -47,15 +47,18 @@
 
 ---
 
-## Step 4: Sanity Testimonials / Social Proof Section
-**Goal:** Add client/colleague social proof backed by Sanity Studio above the Contact section.
+## Step 4: Sanity Testimonials / Social Proof Section (with Frontend Review + Resend Approval + AI Drafting)
+**Goal:** Add client/colleague social proof backed by Sanity Studio above the Contact section, with a frontend **"Leave a Review"** modal, **Ask Usama AI** interactive testimonial drafting that pre-fills the form, and **Resend** 1-click email approval.
 
-- [ ] Create `sanity/schemaTypes/testimonial.ts` (name, role, company, quote, avatar, project reference)
-- [ ] Register `testimonial` in `sanity/schemaTypes/index.ts`
-- [ ] Create `sanity/lib/getTestimonials.ts` and include it in `sanity/lib/fetchSanityData.ts`
-- [ ] Run `pnpm typegen` to regenerate `sanity.types.ts`
-- [ ] Build `app/components/Testimonials.tsx` and add it to `app/(user)/page.tsx` above `ContactMe`
-- [ ] Verify `pnpm lint` and `pnpm build`
+- [x] Update `sanity/schemaTypes/testimonial.ts` (`name`, `role`, `company`, `email`, `quote`, `avatar`, `projects`, `approved`, `featuredOrder`) and `sanity/lib/writeClient.ts`
+- [x] Register `testimonial` in `sanity/schemaTypes/index.ts`
+- [x] Create `sanity/lib/getTestimonials.ts` (filtered by `approved == true`) and include it in `sanity/lib/fetchSanityData.ts`
+- [x] Install Resend SDK: `pnpm add resend` and add `RESEND_API_KEY`, `ADMIN_EMAIL`, `SANITY_API_WRITE_TOKEN` (and optional `TESTIMONIAL_MODERATE_SECRET`) to `.env.local`
+- [x] Run `pnpm typegen` to regenerate `sanity.types.ts`
+- [x] Create Resend email, HMAC 1-click moderation, and submission helpers (`app/lib/testimonials/moderationToken.ts`, `emailTemplate.ts`, `submitTestimonial.ts`, `moderateTestimonial.ts`, `origin.ts`, `reviewBridge.ts`) and thin Route Handlers (`app/api/testimonials/route.ts`, `app/api/testimonials/moderate/route.ts`)
+- [x] Build modular `app/components/Testimonials/` (`TestimonialCard.tsx`, `TestimonialDetailModal.tsx`, `ReviewModal.tsx`, `ProjectSelect.tsx`, `AvatarUploadField.tsx`, `AvatarCropModal.tsx`, `Testimonials.tsx`, `index.ts`) and add it to `app/(user)/page.tsx` above `ContactMe`
+- [x] Upgrade `app/api/chat/route.ts` and `app/components/AiAssistant/` to guide users, ask details, draft testimonials, and pre-fill `ReviewModal`
+- [x] Verify `pnpm lint` and `pnpm build`
 
 ---
 
