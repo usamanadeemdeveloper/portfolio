@@ -48,7 +48,7 @@ function About({ pageInfo }: AboutProps) {
     <motion.section
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
+      viewport={{ once: true, amount: "some" }}
       transition={{ duration: 1.5 }}
       className="relative min-h-screen max-w-7xl px-6 md:px-10 mx-auto flex flex-col justify-center items-center py-20"
     >
@@ -84,7 +84,7 @@ function About({ pageInfo }: AboutProps) {
             initial={{ opacity: 0, x: -50, scale: 0.9 }}
             whileInView={{ opacity: 1, x: 0, scale: 1 }}
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            viewport={{ once: true }}
+            viewport={{ once: true, amount: "some" }}
             whileTap={{ scale: 0.98 }}
             className="relative w-64 h-64 md:w-80 md:h-80 lg:w-[450px] lg:h-[550px] flex-shrink-0 group"
           >
@@ -93,11 +93,11 @@ function About({ pageInfo }: AboutProps) {
 
             {/* Image reveal mask */}
             <motion.div
-              className="absolute inset-0 rounded-[2.5rem] z-20 origin-top"
+              className="absolute inset-0 rounded-[2.5rem] z-20 origin-top pointer-events-none"
               style={{ backgroundColor: "rgb(10, 20, 40)" }}
               initial={{ scaleY: 1 }}
               whileInView={{ scaleY: 0 }}
-              viewport={{ once: true }}
+              viewport={{ once: true, amount: "some" }}
               transition={{
                 duration: 0.9,
                 delay: 0.3,
