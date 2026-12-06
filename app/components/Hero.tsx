@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { Cursor, useTypewriter } from "react-simple-typewriter";
+import { CalendarDaysIcon } from "@heroicons/react/24/outline";
 import { motion } from "framer-motion";
 
 const BackgroundCircles = dynamic(() => import("./BackgroundCircles"), {
@@ -74,6 +75,25 @@ function Hero({ pageInfo }: HeroProps) {
             </motion.div>
           ))}
         </div>
+
+        {pageInfo?.bookingUrl && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.75, duration: 0.45 }}
+            className="pt-5 flex justify-center"
+          >
+            <a
+              href={pageInfo.bookingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-blue-400/35 bg-blue-600/20 px-4 py-1.5 text-xs font-semibold text-blue-200 hover:border-blue-400/70 hover:bg-blue-600/30 transition-all"
+            >
+              <CalendarDaysIcon className="h-3.5 w-3.5 text-blue-400" />
+              <span>Book a Call</span>
+            </a>
+          </motion.div>
+        )}
       </div>
     </div>
   );

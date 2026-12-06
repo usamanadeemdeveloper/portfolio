@@ -1,7 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { GetPageInfoResult } from "@/sanity.types";
 import { EnvelopeIcon, MapPinIcon, PhoneIcon } from "@heroicons/react/16/solid";
+import {
+  ArrowUpRightIcon,
+  CalendarDaysIcon,
+  CheckCircleIcon,
+} from "@heroicons/react/24/outline";
 import { motion } from "framer-motion";
 import { SubmitHandler, useForm } from "react-hook-form";
 
@@ -10,6 +16,7 @@ type Inputs = {
   email: string;
   subject: string;
   message: string;
+  website: string;
 };
 
 type ContactMeProps = {
@@ -17,9 +24,45 @@ type ContactMeProps = {
 };
 
 function ContactMe({ pageInfo }: ContactMeProps) {
-  const { register, handleSubmit } = useForm<Inputs>();
-  const onSubmit: SubmitHandler<Inputs> = (formData) => {
-    window.location.href = `mailto:${pageInfo?.email}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(`Hi, my name is ${formData.name}. ${formData.message} (${formData.email})`)}`;
+  const { register, handleSubmit, reset } = useForm<Inputs>();
+  const [isSending, setIsSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [sentMessage, setSentMessage] = useState<string | null>(null);
+
+  const onSubmit: SubmitHandler<Inputs> = async (formData) => {
+    if (isSending) return;
+    setSendError(null);
+    setSentMessage(null);
+    setIsSending(true);
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = (await response.json().catch(() => null)) as {
+        success?: boolean;
+        message?: string;
+        error?: string;
+      } | null;
+
+      if (!response.ok || !data?.success) {
+        throw new Error(
+          data?.error || "Could not send your message. Please try again."
+        );
+      }
+
+      setSentMessage(
+        data.message || "Message dispatched! Usama will get back to you soon."
+      );
+      reset();
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -111,6 +154,42 @@ function ContactMe({ pageInfo }: ContactMeProps) {
                   </div>
                 </motion.div>
               ))}
+
+              {pageInfo?.bookingUrl && (
+                <motion.a
+                  href={pageInfo.bookingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  initial={{ opacity: 0, x: -30 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  transition={{
+                    duration: 0.8,
+                    delay: 0.3,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  viewport={{ once: true }}
+                  whileTap={{ scale: 0.98 }}
+                  className="group relative block"
+                >
+                  <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500/35 to-cyan-500/20 rounded-[1.5rem] opacity-70 group-hover:opacity-100 transition duration-500 blur-sm" />
+                  <div className="relative p-5 md:p-6 rounded-[1.5rem] border border-blue-400/35 bg-blue-600/15 backdrop-blur-xl flex items-center justify-between gap-4 group-hover:bg-blue-600/25 group-hover:border-blue-400/60 transition-all duration-300">
+                    <div className="flex items-center gap-4 md:gap-6 min-w-0">
+                      <div className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-2xl bg-blue-500/20 flex items-center justify-center text-blue-300 group-hover:bg-blue-500 group-hover:text-white transition-all duration-300">
+                        <CalendarDaysIcon className="h-5 w-5 md:h-6 md:w-6" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[9px] md:text-[10px] text-blue-300/80 uppercase tracking-widest font-bold mb-0.5">
+                          Schedule
+                        </p>
+                        <p className="text-white text-sm md:text-base font-bold">
+                          Book a Call
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowUpRightIcon className="h-5 w-5 shrink-0 text-blue-300 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </div>
+                </motion.a>
+              )}
             </div>
 
             {/* Social Signal */}
@@ -136,12 +215,25 @@ function ContactMe({ pageInfo }: ContactMeProps) {
               onSubmit={handleSubmit(onSubmit)}
               className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8 relative z-10"
             >
+              {/* Honeypot */}
+              <input
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+                {...register("website")}
+              />
+
               <div className="space-y-2">
                 <label htmlFor="name" className="sr-only">
                   Full Name
                 </label>
                 <input
                   id="name"
+                  required
+                  minLength={2}
+                  maxLength={80}
                   className="w-full outline-none bg-white/[0.03] rounded-xl md:rounded-2xl border border-white/5 px-6 py-4 md:py-5 text-white placeholder-white/20 transition-all duration-300 focus:border-blue-500/50 focus:bg-white/[0.05] text-sm font-medium"
                   {...register("name")}
                   placeholder="Full Name"
@@ -154,6 +246,7 @@ function ContactMe({ pageInfo }: ContactMeProps) {
                 </label>
                 <input
                   id="email"
+                  required
                   className="w-full outline-none bg-white/[0.03] rounded-xl md:rounded-2xl border border-white/5 px-6 py-4 md:py-5 text-white placeholder-white/20 transition-all duration-300 focus:border-blue-500/50 focus:bg-white/[0.05] text-sm font-medium"
                   {...register("email")}
                   placeholder="Email Address"
@@ -166,6 +259,9 @@ function ContactMe({ pageInfo }: ContactMeProps) {
                 </label>
                 <input
                   id="subject"
+                  required
+                  minLength={2}
+                  maxLength={140}
                   className="w-full outline-none bg-white/[0.03] rounded-xl md:rounded-2xl border border-white/5 px-6 py-4 md:py-5 text-white placeholder-white/20 transition-all duration-300 focus:border-blue-500/50 focus:bg-white/[0.05] text-sm font-medium"
                   {...register("subject")}
                   placeholder="Inquiry Subject"
@@ -178,6 +274,9 @@ function ContactMe({ pageInfo }: ContactMeProps) {
                 </label>
                 <textarea
                   id="message"
+                  required
+                  minLength={10}
+                  maxLength={2500}
                   className="w-full outline-none bg-white/[0.03] rounded-xl md:rounded-2xl border border-white/5 px-6 py-4 md:py-5 text-white placeholder-white/20 transition-all duration-300 focus:border-blue-500/50 focus:bg-white/[0.05] resize-none text-sm font-medium"
                   {...register("message")}
                   placeholder="Briefly describe your project or inquiry..."
@@ -185,15 +284,29 @@ function ContactMe({ pageInfo }: ContactMeProps) {
                 />
               </div>
 
+              {sendError && (
+                <div className="md:col-span-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+                  {sendError}
+                </div>
+              )}
+
+              {sentMessage && (
+                <div className="md:col-span-2 flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
+                  <CheckCircleIcon className="h-4 w-4 shrink-0 text-emerald-400" />
+                  <span>{sentMessage}</span>
+                </div>
+              )}
+
               <motion.button
                 whileHover={{ scale: 1.01, y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 type="submit"
-                className="md:col-span-2 relative group overflow-hidden bg-blue-600 px-8 py-4 md:py-5 rounded-xl md:rounded-2xl shadow-2xl shadow-blue-900/40"
+                disabled={isSending}
+                className="md:col-span-2 relative group overflow-hidden bg-blue-600 px-8 py-4 md:py-5 rounded-xl md:rounded-2xl shadow-2xl shadow-blue-900/40 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-blue-400 to-blue-600 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <span className="relative z-10 text-white font-bold text-xs md:text-sm uppercase tracking-[0.3em]">
-                  Dispatch Message
+                  {isSending ? "Dispatching..." : "Dispatch Message"}
                 </span>
               </motion.button>
 

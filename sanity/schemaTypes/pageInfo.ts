@@ -107,6 +107,12 @@ export const pageInfo = defineType({
       description: "The base URL of the live site (e.g. https://yourname.vercel.app)",
     },
     {
+      name: "bookingUrl",
+      title: "Booking / Calendar URL",
+      type: "url",
+      description: "Optional Cal.com or Calendly URL for 1-click call scheduling.",
+    },
+    {
       name: "socials",
       title: "Social Links",
       type: "array",
