@@ -6,6 +6,7 @@ import { ChevronDownIcon, ChevronUpIcon } from "@sanity/icons";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
+import { useTechFilter } from "./TechFilterContext";
 
 type ExperienceCardProps = {
   experience: EXPERIENCE_QUERYResult[number];
@@ -13,22 +14,45 @@ type ExperienceCardProps = {
 
 function ExperienceCard({ experience }: ExperienceCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const { selectedTech, toggleTech } = useTechFilter();
+
+  const isFiltering = Boolean(selectedTech);
+  const isMatch = Boolean(
+    selectedTech &&
+      experience.technologies?.some(
+        (tech) =>
+          tech?.title?.trim().toLowerCase() === selectedTech.toLowerCase()
+      )
+  );
 
   return (
     <motion.article
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      className="group relative w-full max-w-3xl"
+      className={`group relative w-full max-w-3xl transition-all duration-500 ${
+        isFiltering && !isMatch ? "opacity-40 scale-[0.98]" : "opacity-100"
+      }`}
     >
-      <div className="absolute -inset-1 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 rounded-[2.5rem] blur-xl opacity-40 md:opacity-0 md:group-hover:opacity-100 transition duration-1000" />
+      <div
+        className={`absolute -inset-1 bg-gradient-to-r from-blue-500/15 to-cyan-500/15 rounded-[2.5rem] blur-xl transition duration-1000 ${
+          isMatch
+            ? "opacity-100"
+            : "opacity-40 md:opacity-0 md:group-hover:opacity-100"
+        }`}
+      />
 
-      <div className="bg-white/[0.03] backdrop-blur-2xl border border-white/10 relative rounded-[2.5rem] overflow-hidden transition-all duration-500 md:hover:border-white/20 shadow-2xl">
+      <div
+        className={`bg-white/[0.03] backdrop-blur-2xl border relative rounded-[2.5rem] overflow-hidden transition-all duration-500 shadow-2xl ${
+          isMatch
+            ? "border-blue-400/55 ring-1 ring-blue-400/25"
+            : "border-white/10 md:hover:border-white/20"
+        }`}
+      >
         {/* 1. Header Section */}
         <div className="p-6 sm:p-10 pb-6">
           <div className="flex flex-col sm:flex-row items-start gap-5 sm:gap-8">
             {experience.companyImage && (
-              // Company logo with pulse on hover
               <motion.div
                 className="relative flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/[0.05] border border-white/10 p-2 sm:p-3 shadow-inner"
                 whileHover={{ scale: 1.08 }}
@@ -44,9 +68,16 @@ function ExperienceCard({ experience }: ExperienceCardProps) {
             )}
 
             <div className="flex-1 min-w-0">
-              <h3 className="text-2xl sm:text-3xl font-bold text-white leading-tight break-words">
-                {experience.jobTitle}
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-2xl sm:text-3xl font-bold text-white leading-tight break-words">
+                  {experience.jobTitle}
+                </h3>
+                {isMatch && (
+                  <span className="rounded-full border border-blue-400/35 bg-blue-500/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-300">
+                    Uses {selectedTech}
+                  </span>
+                )}
+              </div>
               <p className="text-blue-500/90 font-bold text-base sm:text-lg mt-1">
                 {experience.companyName}
               </p>
@@ -69,32 +100,51 @@ function ExperienceCard({ experience }: ExperienceCardProps) {
 
         {/* 2. Tech Stack */}
         <div className="px-6 sm:px-10 pb-6 flex flex-wrap gap-2 sm:gap-3">
-          {experience.technologies?.map((tech, i) => (
-            <motion.div
-              key={tech._id}
-              initial={{ opacity: 0, scale: 0.8 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.3, delay: i * 0.05 }}
-              whileHover={{ scale: 1.08, borderColor: "rgba(59,130,246,0.4)" }}
-              whileTap={{ scale: 0.95 }}
-              className="flex items-center gap-2 bg-white/[0.04] border border-white/10 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full cursor-pointer"
-            >
-              {tech.image && (
-                <div className="relative w-3.5 h-3.5 sm:w-4 sm:h-4">
-                  <Image
-                    src={urlFor(tech.image).url()}
-                    alt={tech.title || ""}
-                    fill
-                    className="object-contain"
-                  />
-                </div>
-              )}
-              <span className="text-[9px] sm:text-[10px] text-white/50 font-bold uppercase tracking-wider">
-                {tech.title}
-              </span>
-            </motion.div>
-          ))}
+          {experience.technologies?.map((tech, i) => {
+            const techTitle = tech.title?.trim() || "";
+            const isTechActive = Boolean(
+              selectedTech &&
+                techTitle &&
+                techTitle.toLowerCase() === selectedTech.toLowerCase()
+            );
+
+            return (
+              <motion.button
+                type="button"
+                key={tech._id}
+                onClick={() => techTitle && toggleTech(techTitle)}
+                aria-pressed={isTechActive}
+                initial={{ opacity: 0, scale: 0.8 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: i * 0.05 }}
+                whileHover={{
+                  scale: 1.08,
+                  borderColor: "rgba(59,130,246,0.4)",
+                }}
+                whileTap={{ scale: 0.95 }}
+                className={`flex items-center gap-2 border px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full cursor-pointer transition-colors ${
+                  isTechActive
+                    ? "bg-blue-600/25 border-blue-400/60 text-blue-200"
+                    : "bg-white/[0.04] border-white/10 text-white/50 hover:text-white"
+                }`}
+              >
+                {tech.image && (
+                  <div className="relative w-3.5 h-3.5 sm:w-4 sm:h-4">
+                    <Image
+                      src={urlFor(tech.image).url()}
+                      alt={tech.title || ""}
+                      fill
+                      className="object-contain"
+                    />
+                  </div>
+                )}
+                <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
+                  {tech.title}
+                </span>
+              </motion.button>
+            );
+          })}
         </div>
 
         {/* 3. Description Section */}

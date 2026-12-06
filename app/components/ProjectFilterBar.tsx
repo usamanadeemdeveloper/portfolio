@@ -18,7 +18,14 @@ export default function ProjectFilterBar({
   totalCount,
   onSelectTech,
 }: ProjectFilterBarProps) {
-  if (technologies.length === 0) return null;
+  if (technologies.length === 0 && !selectedTech) return null;
+
+  const isSelectedInTopList = Boolean(
+    selectedTech &&
+      technologies.some(
+        (tech) => tech.name.toLowerCase() === selectedTech.toLowerCase()
+      )
+  );
 
   return (
     <div
@@ -39,8 +46,21 @@ export default function ProjectFilterBar({
         All ({totalCount})
       </button>
 
+      {selectedTech && !isSelectedInTopList && (
+        <button
+          type="button"
+          aria-pressed={true}
+          onClick={() => onSelectTech(null)}
+          className="px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-widest border bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-900/30 transition-all cursor-pointer"
+        >
+          {selectedTech} ×
+        </button>
+      )}
+
       {technologies.map((tech) => {
-        const isActive = selectedTech === tech.name;
+        const isActive = Boolean(
+          selectedTech && selectedTech.toLowerCase() === tech.name.toLowerCase()
+        );
         return (
           <button
             key={tech.name}

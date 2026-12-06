@@ -76,10 +76,10 @@
 ## Step 6: Interactive Tech Stack Matrix
 **Goal:** Show real depth by connecting `Skills`, `WorkExperience`, and `Projects`—clicking a skill highlights or filters where you actually used it.
 
-- [ ] Create a lightweight shared filter state/context (or URL hash/query sync) connecting `Skills`, `WorkExperience`, and `Projects`
-- [ ] Make skill tiles in `app/components/Skills.tsx` clickable to select/clear an active technology filter
-- [ ] Highlight or filter matching roles in `app/components/WorkExperience.tsx` and matching cards in `app/components/Projects.tsx` (with a clear active-filter badge + reset button)
-- [ ] Verify `pnpm lint` and `pnpm build`
+- [x] Create a lightweight shared filter state/context (or URL hash/query sync) connecting `Skills`, `WorkExperience`, and `Projects`
+- [x] Make skill tiles in `app/components/Skills.tsx` clickable to select/clear an active technology filter
+- [x] Highlight or filter matching roles in `app/components/WorkExperience.tsx` and matching cards in `app/components/Projects.tsx` (with a clear active-filter badge + reset button)
+- [x] Verify `pnpm lint` and `pnpm build`
 
 ---
 
