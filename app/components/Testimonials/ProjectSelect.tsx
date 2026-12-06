@@ -204,6 +204,7 @@ export function ProjectSelect({
         role="combobox"
         aria-expanded={isOpen}
         aria-haspopup="listbox"
+        aria-controls={`${id}-listbox`}
         onClick={() => setIsOpen((prev) => !prev)}
         className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-all cursor-pointer outline-none ${
           isOpen
@@ -248,6 +249,7 @@ export function ProjectSelect({
       <AnimatePresence>
         {isOpen && (
           <motion.ul
+            id={`${id}-listbox`}
             role="listbox"
             aria-multiselectable="true"
             aria-labelledby={id}

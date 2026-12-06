@@ -13,6 +13,10 @@ import { ChatTab } from "./ChatTab";
 import { QuickActionsTab } from "./QuickActionsTab";
 import { AiAssistantDrawerProps, ChatMessage } from "./types";
 import { OPEN_AI_DRAWER_EVENT } from "@/app/lib/testimonials/reviewBridge";
+import {
+  trackAiDrawerOpened,
+  trackAiQuestionAsked,
+} from "@/app/lib/analytics";
 
 export default function AiAssistantDrawer({
   ownerName,
@@ -61,6 +65,7 @@ export default function AiAssistantDrawer({
       const custom = e as CustomEvent<{ initialPrompt?: string } | undefined>;
       setIsOpen(true);
       setActiveTab("chat");
+      trackAiDrawerOpened("event");
       const initialPrompt = custom.detail?.initialPrompt?.trim();
       if (initialPrompt) {
         setTimeout(() => sendMessageRef.current(initialPrompt), 80);
@@ -76,7 +81,10 @@ export default function AiAssistantDrawer({
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setIsOpen((prev) => !prev);
+        setIsOpen((prev) => {
+          if (!prev) trackAiDrawerOpened("shortcut");
+          return !prev;
+        });
       } else if (e.key === "Escape") {
         setIsOpen(false);
       }
@@ -104,6 +112,7 @@ export default function AiAssistantDrawer({
     const trimmed = text.trim();
     if (!trimmed || isStreaming) return;
 
+    trackAiQuestionAsked(trimmed.length);
     abortControllerRef.current?.abort();
     const controller = new AbortController();
     abortControllerRef.current = controller;
@@ -218,7 +227,10 @@ export default function AiAssistantDrawer({
     <>
       <button
         type="button"
-        onClick={() => setIsOpen(true)}
+        onClick={() => {
+          setIsOpen(true);
+          trackAiDrawerOpened("button");
+        }}
         aria-label={`Open Ask ${firstName} AI assistant`}
         className="group fixed bottom-6 right-6 z-40 flex items-center gap-2.5 rounded-full border border-blue-400/35 bg-slate-900/90 pl-2 pr-4 py-2 text-sm font-medium text-white shadow-[0_0_28px_rgba(37,99,235,0.28)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-400/70 hover:bg-slate-900 hover:shadow-[0_0_34px_rgba(59,130,246,0.42)] cursor-pointer"
       >

@@ -64,6 +64,7 @@ export default async function Icon() {
         >
           <img
             src={imageUrl}
+            alt=""
             width="180"
             height="180"
             style={{

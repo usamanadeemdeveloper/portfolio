@@ -26,19 +26,6 @@ const CASE_STUDY_PROJECTS_QUERY = defineQuery(`
   }
 `);
 
-type RawProject = {
-  _id: string;
-  title?: string | null;
-  slug?: { current?: string | null } | null;
-  summary?: string | null;
-  linkToBuild?: string | null;
-  coreTech?: string | null;
-  year?: number | null;
-  platform?: string | null;
-  images?: Array<{ asset?: { _ref?: string } }> | null;
-  technologies?: Array<{ _id: string; title?: string | null }> | null;
-};
-
 function sanitizeHttpUrl(raw?: string | null): string | null {
   if (!raw) return null;
   try {
