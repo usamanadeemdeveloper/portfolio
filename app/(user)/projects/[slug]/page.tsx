@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!project?.title) {
     return {
       title: "Project Not Found",
+      description: "The requested project case study could not be found.",
     };
   }
 
@@ -41,19 +42,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `/projects/${slug}`,
       siteName: "Usama Nadeem Portfolio",
       images: project.images?.[0]
-        ? [{ 
-            url: urlFor(project.images[0]).width(1200).height(630).url(),
-            width: 1200,
-            height: 630,
-            alt: project.title
-          }]
+        ? [
+            {
+              url: urlFor(project.images[0]).width(1200).height(630).url(),
+              width: 1200,
+              height: 630,
+              alt: project.title,
+            },
+          ]
         : [],
     },
     twitter: {
       card: "summary_large_image",
       title: project.title,
       description: project.seoDescription || "No description available",
-      images: project.images?.[0] ? [urlFor(project.images[0]).width(1200).height(630).url()] : [],
+      images: project.images?.[0]
+        ? [urlFor(project.images[0]).width(1200).height(630).url()]
+        : [],
     },
   };
 }
@@ -70,7 +75,7 @@ export default async function ProjectPage({ params }: Props) {
   }
 
   return (
-    <main className="bg-background text-foreground min-h-screen overflow-y-scroll overflow-x-hidden scroll-smooth scrollbar-thin scrollbar-track-slate-900/20 scrollbar-thumb-blue-500/20 hover:scrollbar-thumb-blue-500/40">
+    <div className="bg-background text-foreground min-h-screen overflow-y-scroll overflow-x-hidden scroll-smooth scrollbar-thin scrollbar-track-slate-900/20 scrollbar-thumb-blue-500/20 hover:scrollbar-thumb-blue-500/40">
       <StructuredData project={project} slug={slug} />
 
       <Header socials={socials} />
@@ -80,6 +85,6 @@ export default async function ProjectPage({ params }: Props) {
         <HeroSection project={project} />
         <ContentSection project={project} />
       </div>
-    </main>
+    </div>
   );
 }

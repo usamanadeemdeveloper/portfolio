@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ProjectCard from "./ProjectCard";
 import ProjectFilterBar from "./ProjectFilterBar";
 import ProjectNav from "./ProjectNav";
+import { useTechFilter } from "./TechFilterContext";
 
 type ProjectsProps = {
   projects: PROJECTS_QUERYResult;
@@ -17,7 +18,7 @@ function Projects({ projects }: ProjectsProps) {
   const [isPaused, setIsPaused] = useState(false);
   const [cardsPerView, setCardsPerView] = useState(1);
   const [progressKey, setProgressKey] = useState(0);
-  const [selectedTech, setSelectedTech] = useState<string | null>(null);
+  const { selectedTech, setSelectedTech } = useTechFilter();
 
   const techOptions = useMemo(() => {
     const counts = new Map<string, number>();
@@ -39,17 +40,23 @@ function Projects({ projects }: ProjectsProps) {
 
   const filteredProjects = useMemo(() => {
     if (!selectedTech) return projects;
+    const needle = selectedTech.toLowerCase();
     return projects.filter((project) =>
-      project.technologies?.some((tech) => tech?.title === selectedTech)
+      project.technologies?.some(
+        (tech) => tech?.title?.trim().toLowerCase() === needle
+      )
     );
   }, [projects, selectedTech]);
 
-  const handleSelectTech = useCallback((tech: string | null) => {
-    setSelectedTech(tech);
-    setCurrentIndex(0);
-    setProgressKey((k) => k + 1);
-    scrollRef.current?.scrollTo({ left: 0, behavior: "smooth" });
-  }, []);
+  const handleSelectTech = useCallback(
+    (tech: string | null) => {
+      setSelectedTech(tech);
+      setCurrentIndex(0);
+      setProgressKey((k) => k + 1);
+      scrollRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+    },
+    [setSelectedTech]
+  );
 
   // Detect screen size and handle alignment
   useEffect(() => {
@@ -171,26 +178,42 @@ function Projects({ projects }: ProjectsProps) {
       <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-10">
         {canScroll && <ProjectNav onPrev={handlePrev} onNext={handleNext} />}
 
-        {/* Pause only on carousel hover, not entire section */}
-        <div
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
-          <div
-            ref={scrollRef}
-            onScroll={handleScroll}
-            className="flex w-full overflow-x-scroll snap-x snap-mandatory scroll-smooth py-10 scrollbar-thin scrollbar-track-slate-900/20 scrollbar-thumb-blue-500/20 hover:scrollbar-thumb-blue-500/40"
-          >
-            {filteredProjects.map((project, i) => (
-              <ProjectCard
-                key={project._id}
-                project={project}
-                cardsPerView={cardsPerView}
-                index={i}
-              />
-            ))}
+        {filteredProjects.length === 0 ? (
+          <div className="max-w-lg mx-auto my-12 rounded-3xl border border-white/10 bg-white/[0.03] p-8 text-center backdrop-blur-2xl">
+            <p className="text-sm text-white/70 mb-4">
+              No projects are tagged with{" "}
+              <strong className="text-white">{selectedTech}</strong> yet.
+            </p>
+            <button
+              type="button"
+              onClick={() => handleSelectTech(null)}
+              className="rounded-full border border-blue-400/35 bg-blue-600/20 px-5 py-2 text-xs font-semibold text-blue-200 hover:bg-blue-600/30 transition-colors cursor-pointer"
+            >
+              Show All Projects
+            </button>
           </div>
-        </div>
+        ) : (
+          /* Pause only on carousel hover, not entire section */
+          <div
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+          >
+            <div
+              ref={scrollRef}
+              onScroll={handleScroll}
+              className="flex w-full overflow-x-scroll snap-x snap-mandatory scroll-smooth py-10 scrollbar-thin scrollbar-track-slate-900/20 scrollbar-thumb-blue-500/20 hover:scrollbar-thumb-blue-500/40"
+            >
+              {filteredProjects.map((project, i) => (
+                <ProjectCard
+                  key={project._id}
+                  project={project}
+                  cardsPerView={cardsPerView}
+                  index={i}
+                />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Pagination dots + progress */}

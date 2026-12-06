@@ -1,14 +1,18 @@
 "use client";
 
 import { EXPERIENCE_QUERYResult } from "@/sanity.types";
+import { XMarkIcon } from "@heroicons/react/24/outline";
 import { motion } from "framer-motion";
 import ExperienceCard from "./ExperienceCard";
+import { useTechFilter } from "./TechFilterContext";
 
 type Props = {
   experiences: EXPERIENCE_QUERYResult;
 };
 
 function WorkExperience({ experiences }: Props) {
+  const { selectedTech, clearTech } = useTechFilter();
+
   // Sort experiences by date (descending)
   const sortedExperiences = [...experiences].sort((a, b) => {
     return (
@@ -16,6 +20,15 @@ function WorkExperience({ experiences }: Props) {
       new Date(a.dateStarted ?? "").getTime()
     );
   });
+
+  const matchingCount = selectedTech
+    ? sortedExperiences.filter((exp) =>
+        exp.technologies?.some(
+          (tech) =>
+            tech?.title?.trim().toLowerCase() === selectedTech.toLowerCase()
+        )
+      ).length
+    : 0;
 
   return (
     <motion.section
@@ -31,7 +44,7 @@ function WorkExperience({ experiences }: Props) {
       </div>
 
       <div className="relative z-10 flex flex-col items-center justify-center w-full">
-        <div className="mb-24 text-center w-full px-4">
+        <div className="mb-16 md:mb-20 text-center w-full px-4">
           <motion.p
             initial={{ y: 20, opacity: 0 }}
             whileInView={{ y: 0, opacity: 1 }}
@@ -50,6 +63,26 @@ function WorkExperience({ experiences }: Props) {
           >
             Professional <span className="text-blue-500/80">Experience</span>
           </motion.h2>
+
+          {selectedTech && (
+            <div className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-blue-400/35 bg-blue-600/15 px-4 py-1.5 text-xs text-blue-200">
+              <span>
+                Highlighting{" "}
+                <strong className="text-white">{matchingCount}</strong>{" "}
+                {matchingCount === 1 ? "role" : "roles"} using{" "}
+                <strong className="text-white">{selectedTech}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={clearTech}
+                aria-label="Clear technology filter"
+                className="ml-1 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-white/20 transition-colors cursor-pointer"
+              >
+                <XMarkIcon className="h-3 w-3" />
+                <span>Reset</span>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="relative w-full flex flex-col items-center">

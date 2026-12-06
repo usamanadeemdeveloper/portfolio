@@ -11,11 +11,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const ogImageUrl = baseImage ? urlFor(baseImage).width(1200).height(630).url() : "";
   const siteUrl = "https://usamanadeem.vercel.app";
 
+  const description =
+    pageInfo?.backgroundInformation?.trim().slice(0, 160) ||
+    "Full Stack Developer specializing in React, Next.js, and modern web technologies.";
+
   return {
-    title: pageInfo?.name,
-    description:
-      pageInfo?.backgroundInformation?.slice(0, 160) ??
-      "Full Stack Developer specializing in React, Next.js, and modern web technologies.",
+    title: pageInfo?.name || "Portfolio",
+    description,
     metadataBase: new URL(siteUrl),
     alternates: {
       canonical: "/",
@@ -25,10 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
       apple: "/apple-icon",
     },
     openGraph: {
-      title: pageInfo?.name ?? "",
-      description:
-        pageInfo?.backgroundInformation?.slice(0, 160) ??
-        "Full Stack Developer specializing in React, Next.js, and modern web technologies.",
+      title: pageInfo?.name || "Portfolio",
+      description,
       url: "/",
       type: "website",
       images: ogImageUrl ? [{
@@ -40,10 +40,8 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: pageInfo?.name ?? "",
-      description:
-        pageInfo?.backgroundInformation?.slice(0, 160) ??
-        "Full Stack Developer specializing in React, Next.js, and modern web technologies.",
+      title: pageInfo?.name || "Portfolio",
+      description,
       images: ogImageUrl ? [ogImageUrl] : [],
     },
   };

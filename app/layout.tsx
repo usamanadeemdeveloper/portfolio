@@ -27,14 +27,16 @@ export async function generateMetadata(): Promise<Metadata> {
   const ogImageUrl = baseImage ? urlFor(baseImage).width(1200).height(630).url() : "";
   const siteUrl = "https://usamanadeem.vercel.app";
 
+  const description =
+    pageInfo?.backgroundInformation?.trim().slice(0, 160) ||
+    "Full Stack Developer specializing in React, Next.js, and modern web technologies.";
+
   return {
     title: {
       template: `%s | ${pageInfo?.name || "Portfolio"}`,
       default: pageInfo?.name || "Portfolio",
     },
-    description:
-      pageInfo?.backgroundInformation?.slice(0, 160) ??
-      "Full Stack Developer specializing in React, Next.js, and modern web technologies.",
+    description,
     metadataBase: new URL(siteUrl),
     manifest: "/manifest.webmanifest",
     alternates: {
@@ -46,9 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     openGraph: {
       title: pageInfo?.name || "Portfolio",
-      description:
-        pageInfo?.backgroundInformation?.slice(0, 160) ??
-        "Full Stack Developer specializing in React, Next.js, and modern web technologies.",
+      description,
       url: "/",
       type: "website",
       siteName: pageInfo?.name,
@@ -62,9 +62,7 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
       title: pageInfo?.name || "Portfolio",
-      description:
-        pageInfo?.backgroundInformation?.slice(0, 160) ??
-        "Full Stack Developer specializing in React, Next.js, and modern web technologies.",
+      description,
       images: ogImageUrl ? [ogImageUrl] : [],
     },
     // Modern way to handle preconnects in Next.js Metadata
