@@ -13,6 +13,46 @@
  */
 
 // Source: schema.json
+export type Testimonial = {
+  _id: string;
+  _type: "testimonial";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  role?: string;
+  company?: string;
+  email?: string;
+  quote?: string;
+  avatar?: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  projects?: Array<{
+    _ref: string;
+    _type: "reference";
+    _weak?: boolean;
+    _key: string;
+    [internalGroqTypeReferenceTo]?: "projects";
+  }>;
+  project?: {
+    _ref: string;
+    _type: "reference";
+    _weak?: boolean;
+    [internalGroqTypeReferenceTo]?: "projects";
+  };
+  approved?: boolean;
+  featuredOrder?: number;
+};
+
 export type Projects = {
   _id: string;
   _type: "projects";
@@ -288,7 +328,7 @@ export type SanityAssetSourceData = {
   url?: string;
 };
 
-export type AllSanitySchemaTypes = Projects | Social | Experience | Skill | PageInfo | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageHotspot | SanityImageCrop | SanityFileAsset | SanityImageAsset | SanityImageMetadata | Geopoint | Slug | SanityAssetSourceData;
+export type AllSanitySchemaTypes = Testimonial | Projects | Social | Experience | Skill | PageInfo | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageHotspot | SanityImageCrop | SanityFileAsset | SanityImageAsset | SanityImageMetadata | Geopoint | Slug | SanityAssetSourceData;
 export declare const internalGroqTypeReferenceTo: unique symbol;
 // Source: app/lib/pdf/getCaseStudyData.ts
 // Variable: CASE_STUDY_PROJECTS_QUERY
@@ -545,6 +585,39 @@ export type GetSocialsResult = Array<{
   url?: string;
 }>;
 
+// Source: sanity/lib/getTestimonials.ts
+// Variable: TESTIMONIALS_QUERY
+// Query: *[_type == "testimonial" && approved == true] | order(coalesce(featuredOrder, 999) asc, _createdAt desc) {    _id,    name,    role,    company,    quote,    avatar,    project->{      _id,      title,      slug    },    projects[]->{      _id,      title,      slug    }  }
+export type TESTIMONIALS_QUERYResult = Array<{
+  _id: string;
+  name: string | null;
+  role: string | null;
+  company: string | null;
+  quote: string | null;
+  avatar: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  project: {
+    _id: string;
+    title: string | null;
+    slug: Slug | null;
+  } | null;
+  projects: Array<{
+    _id: string;
+    title: string | null;
+    slug: Slug | null;
+  }> | null;
+}>;
+
 // Query TypeMap
 import "@sanity/client";
 declare module "@sanity/client" {
@@ -556,5 +629,6 @@ declare module "@sanity/client" {
     "\n  *[_type == \"projects\"] {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    images,\n    impactMetrics,\n    technologies[]->{\n      _id,\n      title,\n      image\n    }\n  }\n": PROJECTS_QUERYResult;
     "*[_type == \"skill\"]": GetSkillsResult;
     "*[_type == \"social\"]": GetSocialsResult;
+    "\n  *[_type == \"testimonial\" && approved == true] | order(coalesce(featuredOrder, 999) asc, _createdAt desc) {\n    _id,\n    name,\n    role,\n    company,\n    quote,\n    avatar,\n    project->{\n      _id,\n      title,\n      slug\n    },\n    projects[]->{\n      _id,\n      title,\n      slug\n    }\n  }\n": TESTIMONIALS_QUERYResult;
   }
 }

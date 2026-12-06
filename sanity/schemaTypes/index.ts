@@ -4,7 +4,8 @@ import { skills } from './skills'
 import { experience } from './experience'
 import { socials } from './socials'
 import { projects } from './projects'
+import { testimonial } from './testimonial'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [pageInfo, skills, experience, socials, projects],
+  types: [pageInfo, skills, experience, socials, projects, testimonial],
 }
