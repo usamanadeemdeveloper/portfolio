@@ -9,6 +9,7 @@ const PROJECTS_QUERY = defineQuery(`
     summary,
     linkToBuild,
     images,
+    impactMetrics,
     technologies[]->{
       _id,
       title,

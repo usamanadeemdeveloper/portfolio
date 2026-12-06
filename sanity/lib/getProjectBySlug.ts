@@ -13,6 +13,7 @@ const PROJECT_BY_SLUG_QUERY = defineQuery(`
     coreTech,
     year,
     platform,
+    impactMetrics,
     technologies[]->{
       _id,
       title,

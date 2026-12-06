@@ -79,5 +79,14 @@ export const projects = defineType({
       title: "Platform",
       type: "string",
     },
+
+    {
+      name: "impactMetrics",
+      title: "Impact & Outcome Metrics",
+      type: "array",
+      of: [defineArrayMember({ type: "string" })],
+      description:
+        "Short measurable outcomes, e.g. '40% faster load time' or '10k+ monthly active users'.",
+    },
   ]
 });

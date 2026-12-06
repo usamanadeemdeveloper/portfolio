@@ -38,12 +38,12 @@
 ## Step 3: Project Stack Filtering & Outcome Metrics
 **Goal:** Help recruiters and clients scan projects by technology and see measurable business/technical results.
 
-- [ ] Add optional `impactMetrics` field (array of strings) to `sanity/schemaTypes/projects.ts`
-- [ ] Update `sanity/lib/getProjects.ts` and `sanity/lib/getProjectBySlug.ts` to include `impactMetrics`
-- [ ] Run `pnpm typegen` to regenerate `sanity.types.ts`
-- [ ] Add client-side technology filter pills to `app/components/Projects.tsx`
-- [ ] Render `impactMetrics` cleanly in `app/components/ProjectCard.tsx` and `app/components/ProjectDetail/SpecsCard.tsx`
-- [ ] Verify `pnpm lint` and `pnpm build`
+- [x] Add optional `impactMetrics` field (array of strings) to `sanity/schemaTypes/projects.ts`
+- [x] Update `sanity/lib/getProjects.ts` and `sanity/lib/getProjectBySlug.ts` to include `impactMetrics`
+- [x] Run `pnpm typegen` to regenerate `sanity.types.ts`
+- [x] Add client-side technology filter pills (`app/components/ProjectFilterBar.tsx`) to `app/components/Projects.tsx`
+- [x] Render `impactMetrics` cleanly in `app/components/ProjectCard.tsx` and `app/components/ProjectDetail/SpecsCard.tsx`
+- [x] Verify `pnpm lint` and `pnpm build`
 
 ---
 
@@ -77,3 +77,14 @@
 - [ ] Make skill tiles in `app/components/Skills.tsx` clickable to select/clear an active technology filter
 - [ ] Highlight or filter matching roles in `app/components/WorkExperience.tsx` and matching cards in `app/components/Projects.tsx` (with a clear active-filter badge + reset button)
 - [ ] Verify `pnpm lint` and `pnpm build`
+
+---
+
+## Step 7: Privacy-First Visitor & Event Analytics (PostHog — Free Tier, Zero Auth)
+**Goal:** Track unique visitors, referrers, locations, session replays, and high-signal conversion events (PDF downloads, AI questions, live site clicks) completely free without sign-ins.
+
+- [ ] Install PostHog SDK: `pnpm add posthog-js` and add `NEXT_PUBLIC_POSTHOG_KEY` + `NEXT_PUBLIC_POSTHOG_HOST` to `.env.local`
+- [ ] Create a client `PostHogProvider` (`app/components/PostHogProvider.tsx`) and mount it in `app/layout.tsx`
+- [ ] Create a typed analytics helper (`app/lib/analytics.ts`) for custom events (`case_study_pdf_downloaded`, `ai_drawer_opened`, `ai_question_asked`, `project_live_clicked`)
+- [ ] Wire `analytics.ts` events into `Header.tsx`, `LinksCard.tsx`, and `AiAssistant/`
+- [ ] Verify `pnpm lint` and `pnpm build` (and confirm events appear in the PostHog dashboard)

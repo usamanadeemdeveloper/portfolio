@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowTrendingUpIcon } from "@heroicons/react/24/outline";
 import { PROJECTS_QUERYResult } from "@/sanity.types";
 import { isGif, urlFor } from "@/sanity/lib/image";
 import { motion } from "framer-motion";
@@ -16,6 +17,7 @@ function ProjectCard({ project, index, cardsPerView }: ProjectCardProps) {
   const firstImage = project.images?.[0];
   const imageUrl = firstImage ? urlFor(firstImage).url() : null;
   const isGifImage = imageUrl ? isGif(imageUrl) : false;
+  const impactMetrics = project.impactMetrics?.filter(Boolean);
 
   const caseStudyHref = project.slug?.current
     ? `/projects/${project.slug.current}`
@@ -94,9 +96,23 @@ function ProjectCard({ project, index, cardsPerView }: ProjectCardProps) {
               {project.title}
             </h3>
 
-            <p className="text-white/40 text-sm sm:text-base leading-relaxed mb-8 line-clamp-2 font-medium">
+            <p className="text-white/40 text-sm sm:text-base leading-relaxed mb-5 line-clamp-2 font-medium">
               {project.summary}
             </p>
+
+            {impactMetrics && impactMetrics.length > 0 && (
+              <div className="flex flex-wrap gap-2 mb-6">
+                {impactMetrics.slice(0, 2).map((metric, i) => (
+                  <span
+                    key={i}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-300"
+                  >
+                    <ArrowTrendingUpIcon className="h-3.5 w-3.5 shrink-0" />
+                    <span>{metric}</span>
+                  </span>
+                ))}
+              </div>
+            )}
 
             {/* TECH */}
             {/* TECH */}

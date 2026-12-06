@@ -2,8 +2,9 @@
 
 import { PROJECTS_QUERYResult } from "@/sanity.types";
 import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ProjectCard from "./ProjectCard";
+import ProjectFilterBar from "./ProjectFilterBar";
 import ProjectNav from "./ProjectNav";
 
 type ProjectsProps = {
@@ -16,6 +17,39 @@ function Projects({ projects }: ProjectsProps) {
   const [isPaused, setIsPaused] = useState(false);
   const [cardsPerView, setCardsPerView] = useState(1);
   const [progressKey, setProgressKey] = useState(0);
+  const [selectedTech, setSelectedTech] = useState<string | null>(null);
+
+  const techOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const project of projects) {
+      const seen = new Set<string>();
+      for (const tech of project.technologies ?? []) {
+        const title = tech?.title?.trim();
+        if (title && !seen.has(title)) {
+          seen.add(title);
+          counts.set(title, (counts.get(title) ?? 0) + 1);
+        }
+      }
+    }
+    return Array.from(counts.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+      .slice(0, 10);
+  }, [projects]);
+
+  const filteredProjects = useMemo(() => {
+    if (!selectedTech) return projects;
+    return projects.filter((project) =>
+      project.technologies?.some((tech) => tech?.title === selectedTech)
+    );
+  }, [projects, selectedTech]);
+
+  const handleSelectTech = useCallback((tech: string | null) => {
+    setSelectedTech(tech);
+    setCurrentIndex(0);
+    setProgressKey((k) => k + 1);
+    scrollRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+  }, []);
 
   // Detect screen size and handle alignment
   useEffect(() => {
@@ -37,45 +71,61 @@ function Projects({ projects }: ProjectsProps) {
       setCurrentIndex(index);
       setProgressKey((k) => k + 1);
     },
-    [cardsPerView],
+    [cardsPerView]
   );
 
   const handleScroll = useCallback(() => {
     if (!scrollRef.current) return;
     const container = scrollRef.current;
-    const scrollPos = container.scrollLeft;
     const cardWidth = container.offsetWidth / cardsPerView;
+    if (!cardWidth) return;
+    const scrollPos = container.scrollLeft;
     const newIndex = Math.round(scrollPos / cardWidth);
     if (
       newIndex !== currentIndex &&
       newIndex >= 0 &&
-      newIndex < projects.length
+      newIndex < filteredProjects.length
     ) {
       setCurrentIndex(newIndex);
     }
-  }, [currentIndex, cardsPerView, projects.length]);
+  }, [currentIndex, cardsPerView, filteredProjects.length]);
+
+  const canScroll = filteredProjects.length > cardsPerView;
 
   // Auto-scroll logic
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || !canScroll) return;
     const interval = setInterval(() => {
-      const maxScrollableIndex = projects.length - cardsPerView;
+      const maxScrollableIndex = filteredProjects.length - cardsPerView;
       const nextIndex =
         currentIndex >= maxScrollableIndex ? 0 : currentIndex + 1;
       scrollToProject(nextIndex);
     }, 6000);
     return () => clearInterval(interval);
-  }, [currentIndex, projects.length, cardsPerView, isPaused, scrollToProject]);
+  }, [
+    currentIndex,
+    filteredProjects.length,
+    cardsPerView,
+    isPaused,
+    canScroll,
+    scrollToProject,
+  ]);
 
   const handleNext = useCallback(() => {
-    const maxScrollableIndex = projects.length - cardsPerView;
+    const maxScrollableIndex = Math.max(
+      0,
+      filteredProjects.length - cardsPerView
+    );
     scrollToProject(currentIndex >= maxScrollableIndex ? 0 : currentIndex + 1);
-  }, [currentIndex, projects.length, cardsPerView, scrollToProject]);
+  }, [currentIndex, filteredProjects.length, cardsPerView, scrollToProject]);
 
   const handlePrev = useCallback(() => {
-    const maxScrollableIndex = projects.length - cardsPerView;
+    const maxScrollableIndex = Math.max(
+      0,
+      filteredProjects.length - cardsPerView
+    );
     scrollToProject(currentIndex <= 0 ? maxScrollableIndex : currentIndex - 1);
-  }, [currentIndex, projects.length, cardsPerView, scrollToProject]);
+  }, [currentIndex, filteredProjects.length, cardsPerView, scrollToProject]);
 
   return (
     <motion.section
@@ -90,7 +140,7 @@ function Projects({ projects }: ProjectsProps) {
         <div className="absolute top-1/2 right-1/4 w-[600px] h-[600px] bg-blue-500/[0.03] rounded-full blur-[120px]" />
       </div>
 
-      <div className="mb-24 text-center w-full px-4">
+      <div className="mb-12 text-center w-full px-4">
         <motion.p
           initial={{ y: 20, opacity: 0 }}
           whileInView={{ y: 0, opacity: 1 }}
@@ -111,8 +161,15 @@ function Projects({ projects }: ProjectsProps) {
         </motion.h2>
       </div>
 
+      <ProjectFilterBar
+        technologies={techOptions}
+        selectedTech={selectedTech}
+        totalCount={projects.length}
+        onSelectTech={handleSelectTech}
+      />
+
       <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-10">
-        <ProjectNav onPrev={handlePrev} onNext={handleNext} />
+        {canScroll && <ProjectNav onPrev={handlePrev} onNext={handleNext} />}
 
         {/* Pause only on carousel hover, not entire section */}
         <div
@@ -124,7 +181,7 @@ function Projects({ projects }: ProjectsProps) {
             onScroll={handleScroll}
             className="flex w-full overflow-x-scroll snap-x snap-mandatory scroll-smooth py-10 scrollbar-thin scrollbar-track-slate-900/20 scrollbar-thumb-blue-500/20 hover:scrollbar-thumb-blue-500/40"
           >
-            {projects.map((project, i) => (
+            {filteredProjects.map((project, i) => (
               <ProjectCard
                 key={project._id}
                 project={project}
@@ -137,73 +194,75 @@ function Projects({ projects }: ProjectsProps) {
       </div>
 
       {/* Pagination dots + progress */}
-      <div className="flex flex-col items-center gap-4 mt-12 z-20">
-        <div className="flex justify-center gap-3">
-          {projects
-            .slice(0, Math.max(1, projects.length - cardsPerView + 1))
-            .map((project, i) => (
-              <button
-                key={project._id}
-                onClick={() => scrollToProject(i)}
-                aria-label={`Go to project ${i + 1}`}
-                className="relative flex items-center justify-center cursor-pointer"
-              >
-                {i === currentIndex && (
+      {canScroll && (
+        <div className="flex flex-col items-center gap-4 mt-12 z-20">
+          <div className="flex justify-center gap-3">
+            {filteredProjects
+              .slice(0, Math.max(1, filteredProjects.length - cardsPerView + 1))
+              .map((project, i) => (
+                <button
+                  key={project._id}
+                  onClick={() => scrollToProject(i)}
+                  aria-label={`Go to project ${i + 1}`}
+                  className="relative flex items-center justify-center cursor-pointer"
+                >
+                  {i === currentIndex && (
+                    <motion.div
+                      layoutId="activeDot"
+                      className="absolute inset-0 rounded-full bg-blue-500/30"
+                      animate={{ scale: [1, 1.8, 1], opacity: [0.6, 0, 0.6] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                    />
+                  )}
                   <motion.div
-                    layoutId="activeDot"
-                    className="absolute inset-0 rounded-full bg-blue-500/30"
-                    animate={{ scale: [1, 1.8, 1], opacity: [0.6, 0, 0.6] }}
-                    transition={{ duration: 2, repeat: Infinity }}
+                    animate={{
+                      width: i === currentIndex ? 40 : 8,
+                      backgroundColor:
+                        i === currentIndex
+                          ? "rgb(59,130,246)"
+                          : "rgba(255,255,255,0.1)",
+                    }}
+                    transition={{ duration: 0.4 }}
+                    className="h-1 rounded-full"
                   />
-                )}
-                <motion.div
-                  animate={{
-                    width: i === currentIndex ? 40 : 8,
-                    backgroundColor:
-                      i === currentIndex
-                        ? "rgb(59,130,246)"
-                        : "rgba(255,255,255,0.1)",
-                  }}
-                  transition={{ duration: 0.4 }}
-                  className="h-1 rounded-full"
-                />
-              </button>
-            ))}
-        </div>
+                </button>
+              ))}
+          </div>
 
-        {/* Fixed height container to prevent layout shift */}
-        <div className="h-6 flex items-center justify-center">
-          <AnimatePresence mode="wait">
-            {!isPaused ? (
-              <motion.div
-                key="progress"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="w-24 h-px bg-white/10 rounded-full overflow-hidden"
-              >
+          {/* Fixed height container to prevent layout shift */}
+          <div className="h-6 flex items-center justify-center">
+            <AnimatePresence mode="wait">
+              {!isPaused ? (
                 <motion.div
-                  key={progressKey}
-                  className="h-full bg-blue-500/60 origin-left"
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: 6, ease: "linear" }}
-                />
-              </motion.div>
-            ) : (
-              <motion.p
-                key="paused"
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 4 }}
-                className="text-[9px] uppercase tracking-[0.3em] text-white/20 font-bold"
-              >
-                Paused
-              </motion.p>
-            )}
-          </AnimatePresence>
+                  key="progress"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="w-24 h-px bg-white/10 rounded-full overflow-hidden"
+                >
+                  <motion.div
+                    key={progressKey}
+                    className="h-full bg-blue-500/60 origin-left"
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 6, ease: "linear" }}
+                  />
+                </motion.div>
+              ) : (
+                <motion.p
+                  key="paused"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
+                  className="text-[9px] uppercase tracking-[0.3em] text-white/20 font-bold"
+                >
+                  Paused
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
-      </div>
+      )}
     </motion.section>
   );
 }

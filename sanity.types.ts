@@ -47,6 +47,7 @@ export type Projects = {
   coreTech?: string;
   year?: number;
   platform?: string;
+  impactMetrics?: Array<string>;
 };
 
 export type Social = {
@@ -422,7 +423,7 @@ export type GetPageInfoResult = {
 
 // Source: sanity/lib/getProjectBySlug.ts
 // Variable: PROJECT_BY_SLUG_QUERY
-// Query: *[_type == "projects" && slug.current == $slug][0] {    _id,    title,    slug,    summary,    linkToBuild,    seoDescription,    images,    coreTech,    year,    platform,    technologies[]->{      _id,      title,      image    }  }
+// Query: *[_type == "projects" && slug.current == $slug][0] {    _id,    title,    slug,    summary,    linkToBuild,    seoDescription,    images,    coreTech,    year,    platform,    impactMetrics,    technologies[]->{      _id,      title,      image    }  }
 export type PROJECT_BY_SLUG_QUERYResult = {
   _id: string;
   title: string | null;
@@ -446,6 +447,7 @@ export type PROJECT_BY_SLUG_QUERYResult = {
   coreTech: string | null;
   year: number | null;
   platform: string | null;
+  impactMetrics: Array<string> | null;
   technologies: Array<{
     _id: string;
     title: string | null;
@@ -466,7 +468,7 @@ export type PROJECT_BY_SLUG_QUERYResult = {
 
 // Source: sanity/lib/getProjects.ts
 // Variable: PROJECTS_QUERY
-// Query: *[_type == "projects"] {    _id,    title,    slug,    summary,    linkToBuild,    images,    technologies[]->{      _id,      title,      image    }  }
+// Query: *[_type == "projects"] {    _id,    title,    slug,    summary,    linkToBuild,    images,    impactMetrics,    technologies[]->{      _id,      title,      image    }  }
 export type PROJECTS_QUERYResult = Array<{
   _id: string;
   title: string | null;
@@ -486,6 +488,7 @@ export type PROJECTS_QUERYResult = Array<{
     _type: "image";
     _key: string;
   }> | null;
+  impactMetrics: Array<string> | null;
   technologies: Array<{
     _id: string;
     title: string | null;
@@ -549,8 +552,8 @@ declare module "@sanity/client" {
     "\n  *[_type == \"projects\" && (!defined($slug) || slug.current == $slug)] | order(year desc, _createdAt desc) {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    coreTech,\n    year,\n    platform,\n    images,\n    technologies[]->{\n      _id,\n      title\n    }\n  }\n": CASE_STUDY_PROJECTS_QUERYResult;
     "\n  *[_type == \"experience\"] | order(\n    isCurrentlyWorkingHere desc, \n    dateEnded desc, \n    dateStarted desc\n  ) {\n    _id,\n    jobTitle,\n    companyName,\n    companyImage,\n    dateStarted,\n    dateEnded,\n    isCurrentlyWorkingHere,\n    points,\n    technologies[]->{\n      _id,\n      image,\n      title,\n      progress,\n    }\n  }\n": EXPERIENCE_QUERYResult;
     "*[_type == \"pageInfo\"][0]": GetPageInfoResult;
-    "\n  *[_type == \"projects\" && slug.current == $slug][0] {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    seoDescription,\n    images,\n    coreTech,\n    year,\n    platform,\n    technologies[]->{\n      _id,\n      title,\n      image\n    }\n  }\n": PROJECT_BY_SLUG_QUERYResult;
-    "\n  *[_type == \"projects\"] {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    images,\n    technologies[]->{\n      _id,\n      title,\n      image\n    }\n  }\n": PROJECTS_QUERYResult;
+    "\n  *[_type == \"projects\" && slug.current == $slug][0] {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    seoDescription,\n    images,\n    coreTech,\n    year,\n    platform,\n    impactMetrics,\n    technologies[]->{\n      _id,\n      title,\n      image\n    }\n  }\n": PROJECT_BY_SLUG_QUERYResult;
+    "\n  *[_type == \"projects\"] {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    images,\n    impactMetrics,\n    technologies[]->{\n      _id,\n      title,\n      image\n    }\n  }\n": PROJECTS_QUERYResult;
     "*[_type == \"skill\"]": GetSkillsResult;
     "*[_type == \"social\"]": GetSocialsResult;
   }
