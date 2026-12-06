@@ -200,6 +200,7 @@ export type PageInfo = {
   contactQuote?: string;
   responseTime?: string;
   canonicalUrl?: string;
+  bookingUrl?: string;
   socials?: Array<{
     _ref: string;
     _type: "reference";
@@ -451,6 +452,7 @@ export type GetPageInfoResult = {
   contactQuote?: string;
   responseTime?: string;
   canonicalUrl?: string;
+  bookingUrl?: string;
   socials?: Array<{
     _ref: string;
     _type: "reference";

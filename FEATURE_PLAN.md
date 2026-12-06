@@ -62,14 +62,14 @@
 
 ---
 
-## Step 5: Live "Book a Call" & Instant Email Copy
-**Goal:** Remove friction when a visitor decides to reach out with 1-click email copy + toast feedback and an optional booking link.
+## Step 5: Live "Book a Call" & Resend Contact Form
+**Goal:** Remove friction when a visitor decides to reach out with a Resend-backed contact form (replacing `mailto:`) and an optional 1-click booking link.
 
-- [ ] Add optional `bookingUrl` (Cal.com / Calendly URL) field to `sanity/schemaTypes/pageInfo.ts`
-- [ ] Run `pnpm typegen` to regenerate `sanity.types.ts`
-- [ ] Add 1-click email copy button with subtle toast feedback in `app/components/ContactMe.tsx` and `app/components/Hero.tsx` (or `Header.tsx`)
-- [ ] Render a clean **"Book a Call"** CTA in `app/components/ContactMe.tsx` (and `Hero.tsx` if `bookingUrl` is set)
-- [ ] Verify `pnpm lint` and `pnpm build`
+- [x] Add optional `bookingUrl` (Cal.com / Calendly URL) field to `sanity/schemaTypes/pageInfo.ts` and feed it into `app/lib/ai/portfolioContext.ts`
+- [x] Run `pnpm typegen` to regenerate `sanity.types.ts`
+- [x] Replace `mailto:` with Resend-backed `POST /api/contact` (`app/lib/contact/emailTemplate.ts`, `submitContact.ts`, `app/api/contact/route.ts`) in `app/components/ContactMe.tsx`
+- [x] Render a clean **"Book a Call"** CTA in `app/components/ContactMe.tsx` and `app/components/Hero.tsx` when `bookingUrl` is set
+- [x] Verify `pnpm lint` and `pnpm build`
 
 ---
 
@@ -91,3 +91,17 @@
 - [ ] Create a typed analytics helper (`app/lib/analytics.ts`) for custom events (`case_study_pdf_downloaded`, `ai_drawer_opened`, `ai_question_asked`, `project_live_clicked`)
 - [ ] Wire `analytics.ts` events into `Header.tsx`, `LinksCard.tsx`, and `AiAssistant/`
 - [ ] Verify `pnpm lint` and `pnpm build` (and confirm events appear in the PostHog dashboard)
+
+---
+
+## Step 8: Studio-Only AI Knowledge Base & Full Agentic Portfolio Upgrade
+**Goal:** Give visitors a true tool-using portfolio agent that accompanies them across the entire site, answers personal/technical nuances from a private Sanity Studio-only knowledge base, and acts on their behalf—with **100% full-recall accuracy** and lean RPM/TPM usage.
+
+- [ ] Create Studio-only `agentProfile` schema (`sanity/schemaTypes/agentProfile.ts`) with engineering preferences (frontend/backend/AI), hobbies/food/interests, work style, and custom Q&As (never rendered on public UI; fed only into `app/lib/ai/portfolioContext.ts`)
+- [ ] Register `agentProfile` in `sanity/schemaTypes/index.ts`, create `sanity/lib/getAgentProfile.ts`, and run `pnpm typegen`
+- [ ] Optimize `app/lib/ai/portfolioContext.ts` for **100% recall + Gemini Implicit Caching**: keep static system rules + full structured portfolio data (`skills`, `experiences`, `projects` + `impactMetrics`, `testimonials`, `agentProfile`) in a fixed prefix order at the top, and add **Starter-Prompt Response Caching** (0 RPM/0 tokens for repeated starter clicks)
+- [ ] Upgrade `app/api/chat/route.ts` with smart clarification rules (e.g., asking whether "what Usama likes most" means frontend, backend, AI, food, or hobbies) and **single-turn** Gemini function-calling UI tools (`filter_projects_by_tech`, `scroll_to_section`, `open_review_form`, `prefill_contact_form`, `download_case_study_pdf`) that execute on the client without a second Gemini round-trip
+- [ ] Add **Job Description / RFP Fit Analyzer** & **Interactive Project Scoping Concierge** (cross-referencing Sanity skills, experience, and `impactMetrics`, then pre-filling the Resend Contact Form)
+- [ ] Render **Contextual Follow-Up Action Chips** below AI responses in `app/components/AiAssistant/ChatTab.tsx` and wire client-side UI action bridges
+- [ ] Add **Automatic Free Groq Fallback (`GROQ_API_KEY`)** in `app/lib/ai/groqFallback.ts`: if Gemini returns `429` (rate limit) or `503`, seamlessly stream the response from Groq's free-tier API using the same full-recall Sanity context
+- [ ] Verify `pnpm lint` and `pnpm build`

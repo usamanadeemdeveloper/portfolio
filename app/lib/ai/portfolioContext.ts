@@ -25,7 +25,7 @@ export async function buildPortfolioContext(): Promise<{
     };
   }
 
-  const { pageInfo, experiences, projects, skills, socials } =
+  const { pageInfo, experiences, projects, skills, socials, testimonials } =
     await fetchSanityData();
 
   const ownerName = pageInfo?.name || "Usama Nadeem";
@@ -47,6 +47,7 @@ export async function buildPortfolioContext(): Promise<{
   }
   if (pageInfo?.address) lines.push(`Location: ${pageInfo.address}`);
   if (pageInfo?.email) lines.push(`Email: ${pageInfo.email}`);
+  if (pageInfo?.bookingUrl) lines.push(`Booking URL: ${pageInfo.bookingUrl}`);
   if (pageInfo?.phoneNumber) lines.push(`Phone: ${pageInfo.phoneNumber}`);
   if (pageInfo?.responseTime)
     lines.push(`Response Time: ${pageInfo.responseTime}`);
@@ -107,8 +108,30 @@ export async function buildPortfolioContext(): Promise<{
       }
       if (proj.linkToBuild) lines.push(`  Live URL: ${proj.linkToBuild}`);
       if (techs) lines.push(`  Tech Stack: ${techs}`);
+      if (proj.impactMetrics && proj.impactMetrics.length > 0) {
+        lines.push(`  Impact & Outcomes: ${proj.impactMetrics.join(" | ")}`);
+      }
       if (proj.summary) {
         lines.push(`  Summary: ${proj.summary.slice(0, 1200)}`);
+      }
+    }
+  }
+
+  if (testimonials && testimonials.length > 0) {
+    lines.push(`\n# Approved Client & Team Testimonials`);
+    for (const t of testimonials) {
+      const meta = [t.role, t.company].filter(Boolean).join(" · ");
+      const projectList = [
+        ...(t.projects ?? []).map((p) => p?.title).filter(Boolean),
+        ...(t.project?.title ? [t.project.title] : []),
+      ];
+      const uniqueProjects = Array.from(new Set(projectList));
+      lines.push(`- ${t.name || "Client"}${meta ? ` (${meta})` : ""}`);
+      if (uniqueProjects.length > 0) {
+        lines.push(`  Projects: ${uniqueProjects.join(", ")}`);
+      }
+      if (t.quote) {
+        lines.push(`  Quote: "${t.quote}"`);
       }
     }
   }
