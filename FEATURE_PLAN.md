@@ -86,11 +86,11 @@
 ## Step 7: Privacy-First Visitor & Event Analytics (PostHog — Free Tier, Zero Auth)
 **Goal:** Track unique visitors, referrers, locations, session replays, and high-signal conversion events (PDF downloads, AI questions, live site clicks) completely free without sign-ins.
 
-- [ ] Install PostHog SDK: `pnpm add posthog-js` and add `NEXT_PUBLIC_POSTHOG_KEY` + `NEXT_PUBLIC_POSTHOG_HOST` to `.env.local`
-- [ ] Create a client `PostHogProvider` (`app/components/PostHogProvider.tsx`) and mount it in `app/layout.tsx`
-- [ ] Create a typed analytics helper (`app/lib/analytics.ts`) for custom events (`case_study_pdf_downloaded`, `ai_drawer_opened`, `ai_question_asked`, `project_live_clicked`)
-- [ ] Wire `analytics.ts` events into `Header.tsx`, `LinksCard.tsx`, and `AiAssistant/`
-- [ ] Verify `pnpm lint` and `pnpm build` (and confirm events appear in the PostHog dashboard)
+- [x] Install PostHog SDK: `pnpm add posthog-js` and add `NEXT_PUBLIC_POSTHOG_KEY` + `NEXT_PUBLIC_POSTHOG_HOST` to `.env.local`
+- [x] Create a client `PostHogProvider` (`app/components/PostHogProvider.tsx`) and mount it in `app/layout.tsx`
+- [x] Create a typed analytics helper (`app/lib/analytics.ts`) for custom events (`case_study_pdf_downloaded`, `ai_drawer_opened`, `ai_question_asked`, `project_live_clicked`)
+- [x] Wire `analytics.ts` events into `Header.tsx`, `LinksCard.tsx`, and `AiAssistant/`
+- [x] Verify `pnpm lint` and `pnpm build` (and confirm events appear in the PostHog dashboard)
 
 ---
 
