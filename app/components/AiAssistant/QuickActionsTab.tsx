@@ -10,6 +10,7 @@ import {
   FolderIcon,
   UserCircleIcon,
 } from "@heroicons/react/24/outline";
+import { trackCaseStudyPdfDownloaded } from "@/app/lib/analytics";
 import { ProjectShortcut, SECTION_LINKS } from "./types";
 
 type QuickActionsTabProps = {
@@ -39,6 +40,7 @@ export function QuickActionsTab({
           href="/api/case-study?download=1"
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackCaseStudyPdfDownloaded({ scope: "full" })}
           className="group flex items-center justify-between rounded-xl border border-blue-400/35 bg-gradient-to-r from-blue-600/20 to-blue-500/10 px-4 py-3 text-xs text-blue-200 hover:border-blue-400/60 hover:from-blue-600/30 transition-all"
         >
           <div>

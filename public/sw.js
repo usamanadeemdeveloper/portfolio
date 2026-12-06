@@ -86,6 +86,7 @@ async function handleCacheFirst(request, cacheName) {
         return response;
     }
     catch (error) {
+        console.error(error);
         return new Response("Offline", { status: 503 });
     }
 }
@@ -100,6 +101,7 @@ async function handleNetworkFirst(request) {
         return response;
     }
     catch (error) {
+        console.error(error);
         // Try to find the exact page in cache
         const cached = await cache.match(request);
         if (cached)

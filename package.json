@@ -21,6 +21,7 @@
     "framer-motion": "^12.23.16",
     "next": "15.5.15",
     "next-sanity": "^11.1.1",
+    "posthog-js": "^1.457.11",
     "qrcode": "^1.5.4",
     "react": "19.1.0",
     "react-dom": "19.1.0",

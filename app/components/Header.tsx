@@ -1,4 +1,5 @@
 "use client";
+import { trackCaseStudyPdfDownloaded } from "@/app/lib/analytics";
 import { DocumentArrowDownIcon } from "@heroicons/react/24/outline";
 import { SocialIcon } from "react-social-icons";
 import { motion } from "framer-motion";
@@ -41,6 +42,7 @@ function Header({ socials }: HeaderProps) {
           href="/api/case-study?download=1"
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackCaseStudyPdfDownloaded({ scope: "full" })}
           className="flex items-center gap-1.5 cursor-pointer text-secondary hover:text-primary transition-colors"
           aria-label="Download Case Study PDF"
           title="Download Case Study PDF"
