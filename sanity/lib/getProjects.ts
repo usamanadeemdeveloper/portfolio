@@ -1,5 +1,6 @@
 import { defineQuery } from "next-sanity";
-import { sanityFetch } from "./live";
+import type { PROJECTS_QUERY_RESULT } from "@/sanity.types";
+import { cachedSanityFetch } from "./cachedFetch";
 
 const PROJECTS_QUERY = defineQuery(`
   *[_type == "projects"] {
@@ -19,8 +20,10 @@ const PROJECTS_QUERY = defineQuery(`
 `);
 
 async function getProjects() {
-  const result = await sanityFetch({ query: PROJECTS_QUERY, tags: ["projects"] });
-  return result.data;
+  return cachedSanityFetch<PROJECTS_QUERY_RESULT>({
+    query: PROJECTS_QUERY,
+    tags: ["projects"],
+  });
 }
 
 export default getProjects;

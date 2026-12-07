@@ -1,11 +1,14 @@
 import { defineQuery } from "next-sanity";
-import { sanityFetch } from "./live";
+import type { GetSkillsResult } from "@/sanity.types";
+import { cachedSanityFetch } from "./cachedFetch";
+
+const SKILLS_QUERY = defineQuery(`*[_type == "skill"]`);
 
 async function getSkills() {
-  const getSkills = defineQuery(`*[_type == "skill"]`);
-  const result = await sanityFetch({ query: getSkills, tags: ["skill"] });
-
-  return result.data;
+  return cachedSanityFetch<GetSkillsResult>({
+    query: SKILLS_QUERY,
+    tags: ["skill"],
+  });
 }
 
 export default getSkills;

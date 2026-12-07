@@ -1,5 +1,6 @@
 import { defineQuery } from "next-sanity";
-import { sanityFetch } from "./live";
+import type { AGENT_PROFILE_QUERY_RESULT } from "@/sanity.types";
+import { cachedSanityFetch } from "./cachedFetch";
 
 const AGENT_PROFILE_QUERY = defineQuery(`
   *[_type == "agentProfile"][0]{
@@ -15,11 +16,10 @@ const AGENT_PROFILE_QUERY = defineQuery(`
 `);
 
 async function getAgentProfile() {
-  const result = await sanityFetch({
+  return cachedSanityFetch<AGENT_PROFILE_QUERY_RESULT>({
     query: AGENT_PROFILE_QUERY,
     tags: ["agentProfile"],
   });
-  return result.data;
 }
 
 export default getAgentProfile;

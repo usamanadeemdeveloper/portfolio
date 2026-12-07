@@ -1,5 +1,6 @@
 import { defineQuery } from "next-sanity";
-import { sanityFetch } from "./live";
+import type { TESTIMONIALS_QUERY_RESULT } from "@/sanity.types";
+import { cachedSanityFetch } from "./cachedFetch";
 
 const TESTIMONIALS_QUERY = defineQuery(`
   *[_type == "testimonial" && approved == true] | order(coalesce(featuredOrder, 999) asc, _createdAt desc) {
@@ -23,11 +24,10 @@ const TESTIMONIALS_QUERY = defineQuery(`
 `);
 
 async function getTestimonials() {
-  const result = await sanityFetch({
+  return cachedSanityFetch<TESTIMONIALS_QUERY_RESULT>({
     query: TESTIMONIALS_QUERY,
     tags: ["testimonial"],
   });
-  return result.data;
 }
 
 export default getTestimonials;

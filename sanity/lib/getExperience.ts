@@ -1,5 +1,6 @@
 import { defineQuery } from "next-sanity";
-import { sanityFetch } from "./live";
+import type { EXPERIENCE_QUERY_RESULT } from "@/sanity.types";
+import { cachedSanityFetch } from "./cachedFetch";
 
 const EXPERIENCE_QUERY = defineQuery(`
   *[_type == "experience"] | order(
@@ -25,8 +26,10 @@ const EXPERIENCE_QUERY = defineQuery(`
 `);
 
 async function getExperience() {
-  const result = await sanityFetch({ query: EXPERIENCE_QUERY, tags: ["experience"] });
-  return result.data;
+  return cachedSanityFetch<EXPERIENCE_QUERY_RESULT>({
+    query: EXPERIENCE_QUERY,
+    tags: ["experience"],
+  });
 }
 
 export default getExperience;

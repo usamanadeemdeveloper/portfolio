@@ -1,11 +1,14 @@
 import { defineQuery } from "next-sanity";
-import { sanityFetch } from "./live";
+import type { GetSocialsResult } from "@/sanity.types";
+import { cachedSanityFetch } from "./cachedFetch";
+
+const SOCIALS_QUERY = defineQuery(`*[_type == "social"]`);
 
 async function getSocials() {
-  const getSocials = defineQuery(`*[_type == "social"]`);
-  const result = await sanityFetch({ query: getSocials, tags: ["social"] });
-
-  return result.data;
+  return cachedSanityFetch<GetSocialsResult>({
+    query: SOCIALS_QUERY,
+    tags: ["social"],
+  });
 }
 
 export default getSocials;

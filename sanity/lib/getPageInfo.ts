@@ -1,11 +1,14 @@
 import { defineQuery } from "next-sanity";
-import { sanityFetch } from "./live";
+import type { GetPageInfoResult } from "@/sanity.types";
+import { cachedSanityFetch } from "./cachedFetch";
+
+const PAGE_INFO_QUERY = defineQuery(`*[_type == "pageInfo"][0]`);
 
 async function getPageInfo() {
-  const getPageInfo = defineQuery(`*[_type == "pageInfo"][0]`);
-  const course = await sanityFetch({ query: getPageInfo, tags: ["pageInfo"] });
-
-  return course.data;
+  return cachedSanityFetch<GetPageInfoResult>({
+    query: PAGE_INFO_QUERY,
+    tags: ["pageInfo"],
+  });
 }
 
 export default getPageInfo;
