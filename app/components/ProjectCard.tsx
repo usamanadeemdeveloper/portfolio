@@ -175,6 +175,7 @@ function ProjectCard({ project, index, cardsPerView }: ProjectCardProps) {
                           src={urlFor(tech.image).width(64).auto("format").url()}
                           alt=""
                           fill
+                          unoptimized
                           sizes="16px"
                           className="object-contain opacity-60"
                         />

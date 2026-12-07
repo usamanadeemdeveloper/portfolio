@@ -62,6 +62,7 @@ function ExperienceCard({ experience }: ExperienceCardProps) {
                   src={urlFor(experience.companyImage).width(200).auto("format").url()}
                   alt={experience.companyName || "Company logo"}
                   fill
+                  unoptimized
                   sizes="(max-width: 640px) 64px, 80px"
                   className="object-contain p-2 grayscale-0 md:grayscale md:group-hover:grayscale-0 transition-all duration-700"
                 />
@@ -136,6 +137,7 @@ function ExperienceCard({ experience }: ExperienceCardProps) {
                       src={urlFor(tech.image).width(64).auto("format").url()}
                       alt=""
                       fill
+                      unoptimized
                       sizes="16px"
                       className="object-contain"
                     />
