@@ -1,7 +1,8 @@
 const RAW_SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.NEXT_PUBLIC_BASE_URL ||
-  "https://usamanadeem.vercel.app";
+  process.env.URL ||
+  "https://usama-nadeem.netlify.app";
 
 export const SITE_URL = RAW_SITE_URL.replace(/\/+$/, "");
 
