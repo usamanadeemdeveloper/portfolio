@@ -47,7 +47,7 @@ export async function submitContact(
     return {
       ok: false,
       status: 400,
-      error: "Please enter a subject (2–140 characters).",
+      error: "Please enter a subject (2-140 characters).",
     };
   }
 

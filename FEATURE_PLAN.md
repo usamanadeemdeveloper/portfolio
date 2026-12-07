@@ -4,7 +4,7 @@
 > 1. **Incremental Delivery:** Implement strictly **one step/module at a time**. Do not start the next step until the current step is complete.
 > 2. **Verify Before Marking Done:** Only mark an item `[x]` after the code is written and passes `pnpm lint` and `pnpm build` (plus `pnpm typegen` if Sanity schemas changed).
 > 3. **Stop, Review & Push Gate:** As soon as a step is fully done and marked `[x]` in this file, **STOP immediately**. Ask the user to review the changes and push to Git. Do **not** proceed to the next step until the user explicitly confirms.
-> 4. **Stack & Design Constraints:** Stay on Next.js `15.5.15` (App Router) and Sanity v4. Keep TypeScript `strict` compliant and use `pnpm` for all package commands.
+> 4. **Stack & Design Constraints:** Stay on Next.js `16.5.0` (App Router) and Sanity v5. Keep TypeScript `strict` compliant and use `pnpm` for all package commands.
 > 5. **Separation of Concerns:** Keep Route Handlers thin, extract data/business logic into `app/lib/`, and split multi-part UI into focused subcomponents under `app/components/<Feature>/` with an `index.ts` barrel export.
 
 ---

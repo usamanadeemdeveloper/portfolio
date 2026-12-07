@@ -17,7 +17,7 @@
 /.next/
 /out/
 
-# production
+# build output
 /build
 /dist
 .sanity

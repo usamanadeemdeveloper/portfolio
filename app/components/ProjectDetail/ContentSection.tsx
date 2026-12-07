@@ -1,24 +1,17 @@
-"use client";
-
 import MarkdownContent from "@/app/components/MarkdownContent";
+import MotionFade from "@/app/components/MotionFade";
 import LinksCard from "./LinksCard";
 import SpecsCard from "./SpecsCard";
 import GalleryCard from "./GalleryCard";
-import { motion } from "framer-motion";
-import { PROJECT_BY_SLUG_QUERYResult } from "@/sanity.types";
+import { PROJECT_BY_SLUG_QUERY_RESULT } from "@/sanity.types";
 
 type Props = {
-  project: NonNullable<PROJECT_BY_SLUG_QUERYResult>;
+  project: NonNullable<PROJECT_BY_SLUG_QUERY_RESULT>;
 };
 
 export default function ContentSection({ project }: Props) {
   return (
-    <motion.section 
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.1 }}
-      className="grid lg:grid-cols-3 gap-16 pb-24"
-    >
+    <MotionFade className="grid lg:grid-cols-3 gap-16 pb-24">
       <div className="lg:col-span-2 space-y-10">
         <div className="space-y-4">
           <h2 className="text-3xl sm:text-5xl font-bold text-white">
@@ -35,6 +28,6 @@ export default function ContentSection({ project }: Props) {
         <SpecsCard project={project} />
         <GalleryCard project={project} />
       </div>
-    </motion.section>
+    </MotionFade>
   );
 }

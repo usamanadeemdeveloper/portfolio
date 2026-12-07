@@ -1,37 +1,13 @@
 "use client";
 import Image from "next/image";
-import { motion, useInView } from "framer-motion";
+import { motion } from "framer-motion";
 import { GetPageInfoResult } from "@/sanity.types";
 import { urlFor } from "@/sanity/lib/image";
-import { useEffect, useRef, useState } from "react";
+import { useCountUp } from "@/app/hooks/useCountUp";
 
 type AboutProps = {
   pageInfo: GetPageInfoResult;
 };
-
-function useCounter(target: number, duration: number = 2) {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLParagraphElement>(null);
-  const inView = useInView(ref, { once: true });
-
-  useEffect(() => {
-    if (!inView || isNaN(target) || target === 0) return;
-    let start = 0;
-    const increment = target / (duration * 60);
-    const timer = setInterval(() => {
-      start += increment;
-      if (start >= target) {
-        setCount(target);
-        clearInterval(timer);
-      } else {
-        setCount(Math.floor(start));
-      }
-    }, 1000 / 60);
-    return () => clearInterval(timer);
-  }, [inView, target, duration]);
-
-  return { count, ref };
-}
 
 function About({ pageInfo }: AboutProps) {
   const expRaw = pageInfo?.experienceYears ?? "";
@@ -41,8 +17,8 @@ function About({ pageInfo }: AboutProps) {
   const expSuffix = expRaw.replace(/[0-9]/g, "");
   const contSuffix = contRaw.replace(/[0-9]/g, "");
 
-  const { count: expCount, ref: expRef } = useCounter(expNum);
-  const { count: contCount, ref: contRef } = useCounter(contNum, 2.5);
+  const { count: expCount, ref: expRef } = useCountUp(expNum);
+  const { count: contCount, ref: contRef } = useCountUp(contNum, 2.5);
 
   return (
     <motion.section
@@ -107,11 +83,12 @@ function About({ pageInfo }: AboutProps) {
 
             <div className="relative h-full w-full bg-white/[0.03] backdrop-blur-2xl border border-white/10 rounded-[2.5rem] p-3 shadow-2xl transition-all duration-500 md:group-hover:border-white/20">
               <Image
-                src={urlFor(pageInfo.profilePic).url()}
+                src={urlFor(pageInfo.profilePic).width(900).auto("format").url()}
                 className="rounded-[2rem] object-cover relative z-10 w-full h-full grayscale-0 md:grayscale md:group-hover:grayscale-0 transition-all duration-700"
                 alt={pageInfo.name || "Profile"}
                 fill
-                priority
+                sizes="(max-width: 768px) 256px, (max-width: 1024px) 320px, 450px"
+                loading="eager"
               />
             </div>
           </motion.div>

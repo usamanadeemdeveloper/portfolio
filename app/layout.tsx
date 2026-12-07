@@ -2,6 +2,11 @@ import getPageInfo from "@/sanity/lib/getPageInfo";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { urlFor } from "@/sanity/lib/image";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_SITE_NAME,
+  SITE_URL,
+} from "./lib/siteConfig";
 import "./globals.css";
 import { PostHogProvider } from "./components/PostHogProvider";
 import RegisterSW from "./register-sw";
@@ -24,21 +29,23 @@ export const viewport: Viewport = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const pageInfo = await getPageInfo();
+  const siteName = pageInfo?.name?.trim() || DEFAULT_SITE_NAME;
   const baseImage = pageInfo?.heroImage || pageInfo?.profilePic;
-  const ogImageUrl = baseImage ? urlFor(baseImage).width(1200).height(630).url() : "";
-  const siteUrl = "https://usamanadeem.vercel.app";
+  const ogImageUrl = baseImage
+    ? urlFor(baseImage).width(1200).height(630).url()
+    : "";
 
   const description =
     pageInfo?.backgroundInformation?.trim().slice(0, 160) ||
-    "Full Stack Developer specializing in React, Next.js, and modern web technologies.";
+    DEFAULT_DESCRIPTION;
 
   return {
     title: {
-      template: `%s | ${pageInfo?.name || "Portfolio"}`,
-      default: pageInfo?.name || "Portfolio",
+      template: `%s | ${siteName}`,
+      default: siteName,
     },
     description,
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(SITE_URL),
     manifest: "/manifest.webmanifest",
     alternates: {
       canonical: "/",
@@ -48,34 +55,28 @@ export async function generateMetadata(): Promise<Metadata> {
       apple: "/apple-icon",
     },
     openGraph: {
-      title: pageInfo?.name || "Portfolio",
+      title: siteName,
       description,
       url: "/",
       type: "website",
-      siteName: pageInfo?.name,
-      images: ogImageUrl ? [{
-        url: ogImageUrl,
-        width: 1200,
-        height: 630,
-        alt: pageInfo?.name || "Portfolio",
-      }] : [],
+      siteName,
+      images: ogImageUrl
+        ? [
+            {
+              url: ogImageUrl,
+              width: 1200,
+              height: 630,
+              alt: siteName,
+            },
+          ]
+        : [],
     },
     twitter: {
       card: "summary_large_image",
-      title: pageInfo?.name || "Portfolio",
+      title: siteName,
       description,
       images: ogImageUrl ? [ogImageUrl] : [],
     },
-    // Modern way to handle preconnects in Next.js Metadata
-    other: {
-      "preconnect": [
-        "https://media.licdn.com",
-        "https://cdn.jsdelivr.net",
-        "https://avatars.githubusercontent.com",
-        "https://raw.githubusercontent.com",
-        "https://picsum.photos"
-      ]
-    }
   };
 }
 

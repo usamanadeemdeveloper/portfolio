@@ -76,9 +76,10 @@ function Skill({ skill }: SkillProps) {
 
           {skill.image && (
             <Image
-              src={urlFor(skill.image).url()}
-              alt={skill.title || "Skill"}
+              src={urlFor(skill.image).width(200).auto("format").url()}
+              alt=""
               fill
+              sizes="(max-width: 640px) 64px, (max-width: 768px) 80px, 96px"
               className={`object-contain p-4 sm:p-5 transition-all duration-700 relative z-10 ${
                 isSelected
                   ? "grayscale-0"

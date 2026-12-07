@@ -5,8 +5,6 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import {
-  ArrowDownTrayIcon,
-  ArrowRightIcon,
   CalendarDaysIcon,
   ChatBubbleBottomCenterTextIcon,
   CheckIcon,
@@ -15,8 +13,6 @@ import {
   CodeBracketSquareIcon,
   DocumentMagnifyingGlassIcon,
   DocumentTextIcon,
-  EnvelopeIcon,
-  FunnelIcon,
   PaperAirplaneIcon,
   SparklesIcon,
   UserIcon,
@@ -26,12 +22,10 @@ import { ChatMessage, type PreferredLanguage } from "./types";
 import { parseAgentMessage } from "./agentMessageParser";
 import { VoiceMicControl } from "./VoiceMicControl";
 import {
-  dispatchPrefillContactForm,
-  type AgentAction,
-} from "@/app/lib/ai/agentBridge";
-import { dispatchOpenReviewModal } from "@/app/lib/testimonials/reviewBridge";
+  executeAgentAction,
+  getAgentActionMeta,
+} from "./actionRegistry";
 import { useTechFilter } from "@/app/components/TechFilterContext";
-import { trackCaseStudyPdfDownloaded } from "@/app/lib/analytics";
 
 type StarterPrompt = {
   id: string;
@@ -60,47 +54,6 @@ const PROMPT_ICONS: Record<string, typeof UserIcon> = {
   contact: DocumentTextIcon,
   testimonial: ChatBubbleBottomCenterTextIcon,
 };
-
-function getActionMeta(action: AgentAction): {
-  title: string;
-  buttonLabel: string;
-  Icon: typeof SparklesIcon;
-} {
-  switch (action.type) {
-    case "filter_projects_by_tech":
-      return {
-        title: `Filter by ${action.payload.tech}`,
-        buttonLabel: `Show ${action.payload.tech} Projects & Roles`,
-        Icon: FunnelIcon,
-      };
-    case "scroll_to_section":
-      return {
-        title: `Navigate to ${action.payload.section}`,
-        buttonLabel: `Jump to ${action.payload.section.charAt(0).toUpperCase() + action.payload.section.slice(1)}`,
-        Icon: ArrowRightIcon,
-      };
-    case "open_review_form":
-      return {
-        title: "Review Draft Ready",
-        buttonLabel: "Open in Review Form",
-        Icon: SparklesIcon,
-      };
-    case "prefill_contact_form":
-      return {
-        title: "Project Brief Ready",
-        buttonLabel: "Load into Contact Form",
-        Icon: EnvelopeIcon,
-      };
-    case "download_case_study_pdf":
-      return {
-        title: action.payload.slug
-          ? "Project Case Study PDF"
-          : "Full Portfolio PDF",
-        buttonLabel: "Download Case Study PDF",
-        Icon: ArrowDownTrayIcon,
-      };
-  }
-}
 
 export function ChatTab({
   ownerName,
@@ -177,42 +130,6 @@ export function ChatTab({
     }
   }
 
-  function handleExecuteAction(action: AgentAction) {
-    switch (action.type) {
-      case "filter_projects_by_tech":
-        setSelectedTech(action.payload.tech);
-        onCloseDrawer();
-        navigateToSection("projects");
-        break;
-      case "scroll_to_section":
-        onCloseDrawer();
-        navigateToSection(action.payload.section);
-        break;
-      case "open_review_form":
-        dispatchOpenReviewModal({ ...action.payload, fromAi: true });
-        onCloseDrawer();
-        navigateToSection("testimonials");
-        break;
-      case "prefill_contact_form":
-        dispatchPrefillContactForm(action.payload);
-        onCloseDrawer();
-        navigateToSection("contact");
-        break;
-      case "download_case_study_pdf": {
-        const slug = action.payload.slug?.trim();
-        trackCaseStudyPdfDownloaded({
-          scope: slug ? "single" : "full",
-          slug: slug || undefined,
-        });
-        const href = slug
-          ? `/api/case-study?slug=${encodeURIComponent(slug)}&download=1`
-          : "/api/case-study?download=1";
-        window.open(href, "_blank", "noopener,noreferrer");
-        break;
-      }
-    }
-  }
-
   return (
     <>
       <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
@@ -253,7 +170,7 @@ export function ChatTab({
             if (msg.role === "user") {
               return (
                 <div key={idx} className="flex justify-end">
-                  <div className="max-w-[84%] rounded-2xl rounded-br-sm bg-gradient-to-br from-blue-600 to-blue-700 px-3.5 py-2.5 text-xs leading-relaxed text-white shadow-md whitespace-pre-wrap">
+                  <div className="max-w-[84%] rounded-2xl rounded-br-sm bg-gradient-to-br from-blue-600 to-blue-700 px-3.5 py-2.5 text-xs leading-relaxed text-white shadow-md whitespace-pre-wrap break-words">
                     {msg.content}
                   </div>
                 </div>
@@ -275,7 +192,7 @@ export function ChatTab({
                     className="mt-0.5 h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-blue-400/35"
                   />
 
-                  <div className="group relative max-w-[85%] rounded-2xl rounded-tl-sm border border-white/10 bg-slate-900/80 px-3.5 py-2.5 text-xs leading-relaxed text-white/90 shadow-sm">
+                  <div className="group relative min-w-0 max-w-[85%] overflow-hidden rounded-2xl rounded-tl-sm border border-white/10 bg-slate-900/80 px-3.5 py-2.5 text-xs leading-relaxed text-white/90 shadow-sm break-words">
                     {cleanContent || actions.length > 0 ? (
                       <div>
                         {cleanContent && (
@@ -286,7 +203,7 @@ export function ChatTab({
 
                         {actions.map((action, actionIdx) => {
                           const { title, buttonLabel, Icon } =
-                            getActionMeta(action);
+                            getAgentActionMeta(action);
                           return (
                             <div
                               key={`${action.type}-${actionIdx}`}
@@ -304,7 +221,13 @@ export function ChatTab({
                                 )}
                               <button
                                 type="button"
-                                onClick={() => handleExecuteAction(action)}
+                                onClick={() =>
+                                  executeAgentAction(action, {
+                                    setSelectedTech,
+                                    onCloseDrawer,
+                                    navigateToSection,
+                                  })
+                                }
                                 className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-blue-500 transition-colors cursor-pointer"
                               >
                                 <span>{buttonLabel}</span>

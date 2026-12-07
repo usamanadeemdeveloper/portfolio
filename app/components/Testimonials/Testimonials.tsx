@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import {
   ChatBubbleBottomCenterTextIcon,
@@ -8,8 +9,17 @@ import {
   SparklesIcon,
 } from "@heroicons/react/24/outline";
 import { TestimonialCard, TestimonialItem } from "./TestimonialCard";
-import { TestimonialDetailModal } from "./TestimonialDetailModal";
-import { ReviewModal, ReviewProjectOption } from "./ReviewModal";
+import type { ReviewProjectOption } from "./ReviewModal";
+
+const TestimonialDetailModal = dynamic(
+  () =>
+    import("./TestimonialDetailModal").then((m) => m.TestimonialDetailModal),
+  { ssr: false }
+);
+const ReviewModal = dynamic(
+  () => import("./ReviewModal").then((m) => m.ReviewModal),
+  { ssr: false }
+);
 import {
   consumeStoredReviewPrefill,
   dispatchOpenAiDrawer,
@@ -33,10 +43,14 @@ export default function Testimonials({
   );
 
   useEffect(() => {
+    let active = true;
     const stored = consumeStoredReviewPrefill();
     if (stored) {
-      setPrefill(stored);
-      setIsModalOpen(true);
+      queueMicrotask(() => {
+        if (!active) return;
+        setPrefill(stored);
+        setIsModalOpen(true);
+      });
     }
 
     const handleOpen = (e: Event) => {
@@ -50,8 +64,10 @@ export default function Testimonials({
     };
 
     window.addEventListener(OPEN_REVIEW_MODAL_EVENT, handleOpen);
-    return () =>
+    return () => {
+      active = false;
       window.removeEventListener(OPEN_REVIEW_MODAL_EVENT, handleOpen);
+    };
   }, []);
 
   const hasTestimonials = Boolean(testimonials && testimonials.length > 0);
@@ -155,6 +171,7 @@ export default function Testimonials({
       )}
 
       <ReviewModal
+        key={isModalOpen ? JSON.stringify(prefill ?? {}) : "closed"}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         projects={projects}

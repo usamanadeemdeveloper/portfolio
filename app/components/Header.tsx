@@ -22,7 +22,8 @@ function Header({ socials }: HeaderProps) {
       >
         {socials.map((social) => (
           <SocialIcon
-            title={social.title}
+            title={social.title || "Social profile"}
+            aria-label={social.title || "Social profile"}
             key={social._id}
             url={social.url}
             bgColor="transparent"
@@ -44,7 +45,7 @@ function Header({ socials }: HeaderProps) {
           rel="noopener noreferrer"
           onClick={() => trackCaseStudyPdfDownloaded({ scope: "full" })}
           className="flex items-center gap-1.5 cursor-pointer text-secondary hover:text-primary transition-colors"
-          aria-label="Download Case Study PDF"
+          aria-label="Case Study PDF (download)"
           title="Download Case Study PDF"
         >
           <DocumentArrowDownIcon className="w-5 h-5" />
@@ -64,9 +65,9 @@ function Header({ socials }: HeaderProps) {
             fgColor="var(--color-secondary)"
             as="div"
           />
-          <p className="uppercase hidden md:inline-flex text-sm text-secondary">
+          <span className="uppercase hidden md:inline-flex text-sm text-secondary">
             Get In Touch
-          </p>
+          </span>
         </Link>
       </motion.div>
     </header>

@@ -7,7 +7,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Cursor, useTypewriter } from "react-simple-typewriter";
 import { CalendarDaysIcon } from "@heroicons/react/24/outline";
-import { motion } from "framer-motion";
 
 const BackgroundCircles = dynamic(() => import("./BackgroundCircles"), {
   ssr: false,
@@ -33,13 +32,14 @@ function Hero({ pageInfo }: HeroProps) {
       {pageInfo?.heroImage && (
         <Image
           className="relative rounded-full mx-auto object-cover border-4 border-primary w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36"
-          src={urlFor(pageInfo.heroImage).url()}
+          src={urlFor(pageInfo.heroImage).width(400).auto("format").url()}
           alt={`Profile image of ${pageInfo?.name}`}
-          fetchPriority="high"
           sizes="(max-width: 640px) 96px, 144px"
           height={144}
           width={144}
-          priority
+          loading="eager"
+          fetchPriority="high"
+          preload
         />
       )}
 
@@ -49,40 +49,32 @@ function Hero({ pageInfo }: HeroProps) {
         </h1>
 
         <h2 className="text-base sm:text-2xl md:text-4xl lg:text-5xl font-semibold px-2 sm:px-6 md:px-10 leading-snug">
-          <span className="mr-2 sm:mr-3 inline-flex items-center flex-wrap justify-center">
+          <span className="sr-only">
+            {pageInfo?.heroTypewriterWords?.[0] || pageInfo?.name}
+          </span>
+          <span
+            aria-hidden="true"
+            className="mr-2 sm:mr-3 inline-flex items-center flex-wrap justify-center"
+          >
             {text}
             <Cursor cursorColor="var(--color-accent)" aria-hidden="true" />
           </span>
         </h2>
 
         <div className="pt-8 sm:pt-10 flex flex-wrap justify-center gap-3 sm:gap-4">
-          {sections.map((section, i) => (
-            <motion.div
+          {sections.map((section) => (
+            <Link
               key={section}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                delay: 0.3 + i * 0.1,
-                duration: 0.4,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              whileHover={{ y: -3, scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              href={`#${section}`}
+              className="heroButton capitalize inline-block transition-transform duration-200 hover:-translate-y-0.5 hover:scale-105 active:scale-95"
             >
-              <Link href={`#${section}`} className="heroButton capitalize">
-                {section}
-              </Link>
-            </motion.div>
+              {section}
+            </Link>
           ))}
         </div>
 
         {pageInfo?.bookingUrl && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.75, duration: 0.45 }}
-            className="pt-5 flex justify-center"
-          >
+          <div className="pt-5 flex justify-center">
             <a
               href={pageInfo.bookingUrl}
               target="_blank"
@@ -92,7 +84,7 @@ function Hero({ pageInfo }: HeroProps) {
               <CalendarDaysIcon className="h-3.5 w-3.5 text-blue-400" />
               <span>Book a Call</span>
             </a>
-          </motion.div>
+          </div>
         )}
       </div>
     </div>

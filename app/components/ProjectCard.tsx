@@ -1,21 +1,23 @@
 "use client";
 
 import { ArrowTrendingUpIcon } from "@heroicons/react/24/outline";
-import { PROJECTS_QUERYResult } from "@/sanity.types";
+import { PROJECTS_QUERY_RESULT } from "@/sanity.types";
 import { isGif, urlFor } from "@/sanity/lib/image";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 
 type ProjectCardProps = {
-  project: PROJECTS_QUERYResult[number];
+  project: PROJECTS_QUERY_RESULT[number];
   cardsPerView: number;
   index: number;
 };
 
 function ProjectCard({ project, index, cardsPerView }: ProjectCardProps) {
   const firstImage = project.images?.[0];
-  const imageUrl = firstImage ? urlFor(firstImage).url() : null;
+  const imageUrl = firstImage
+    ? urlFor(firstImage).width(1200).auto("format").url()
+    : null;
   const isGifImage = imageUrl ? isGif(imageUrl) : false;
   const impactMetrics = project.impactMetrics?.filter(Boolean);
 
@@ -58,6 +60,7 @@ function ProjectCard({ project, index, cardsPerView }: ProjectCardProps) {
                     className="object-cover transition-transform duration-1000 md:group-hover:scale-110"
                     unoptimized={isGifImage}
                     fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
                   />
                   {/* Gradient Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-70" />
@@ -169,9 +172,10 @@ function ProjectCard({ project, index, cardsPerView }: ProjectCardProps) {
                         className="relative w-3 h-3 sm:w-3.5 sm:h-3.5"
                       >
                         <Image
-                          src={urlFor(tech.image).url()}
-                          alt={tech.title || ""}
+                          src={urlFor(tech.image).width(64).auto("format").url()}
+                          alt=""
                           fill
+                          sizes="16px"
                           className="object-contain opacity-60"
                         />
                       </motion.div>

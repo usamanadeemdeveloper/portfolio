@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isRateLimited } from "@/app/lib/ai/rateLimit";
+import { getClientIp } from "@/app/lib/requestIp";
 import { getRequestOrigin } from "@/app/lib/testimonials/origin";
 import {
   submitTestimonial,
@@ -66,9 +67,7 @@ async function parseSubmissionInput(
 
 export async function POST(request: NextRequest) {
   try {
-    const clientIp =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
+    const clientIp = getClientIp(request);
     if (isRateLimited(`testimonial:${clientIp}`)) {
       return NextResponse.json(
         { error: "Too many submissions. Please try again later." },

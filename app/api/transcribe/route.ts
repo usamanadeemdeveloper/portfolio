@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isRateLimited } from "@/app/lib/ai/rateLimit";
 import { transcribeAudioWithGroq } from "@/app/lib/ai/transcribeAudio";
+import { getClientIp } from "@/app/lib/requestIp";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
-    const clientIp =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
+    const clientIp = getClientIp(request);
     if (isRateLimited(`transcribe:${clientIp}`)) {
       return NextResponse.json(
         { error: "Too many voice requests. Please wait a moment." },

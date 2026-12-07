@@ -4,10 +4,10 @@ import {
   trackCaseStudyPdfDownloaded,
   trackProjectLiveClicked,
 } from "@/app/lib/analytics";
-import { PROJECT_BY_SLUG_QUERYResult } from "@/sanity.types";
+import { PROJECT_BY_SLUG_QUERY_RESULT } from "@/sanity.types";
 
 type Props = {
-  project: NonNullable<PROJECT_BY_SLUG_QUERYResult>;
+  project: NonNullable<PROJECT_BY_SLUG_QUERY_RESULT>;
 };
 
 export default function LinksCard({ project }: Props) {

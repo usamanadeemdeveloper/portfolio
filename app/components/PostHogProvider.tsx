@@ -2,8 +2,6 @@
 
 import { Suspense, useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import posthog from "posthog-js";
-import { PostHogProvider as PHProvider } from "posthog-js/react";
 
 function PostHogPageView() {
   const pathname = usePathname();
@@ -23,7 +21,11 @@ function PostHogPageView() {
       ? `${window.location.origin}${pathname}?${query}`
       : `${window.location.origin}${pathname}`;
 
-    posthog.capture("$pageview", { $current_url: url });
+    void import("posthog-js").then(({ default: posthog }) => {
+      if (posthog.__loaded) {
+        posthog.capture("$pageview", { $current_url: url });
+      }
+    });
   }, [pathname, searchParams]);
 
   return null;
@@ -35,26 +37,54 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
     if (!key) return;
     if (window.location.pathname.startsWith("/studio")) return;
 
-    if (!posthog.__loaded) {
-      posthog.init(key, {
-        api_host:
-          process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
-        person_profiles: "identified_only",
-        capture_pageview: false,
-        capture_pageleave: true,
-        loaded: (ph) => {
-          ph.capture("$pageview", { $current_url: window.location.href });
-        },
+    let initialized = false;
+    const initAnalytics = () => {
+      if (initialized) return;
+      initialized = true;
+      cleanupListeners();
+
+      void import("posthog-js").then(({ default: posthog }) => {
+        if (!posthog.__loaded) {
+          posthog.init(key, {
+            api_host:
+              process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
+            person_profiles: "identified_only",
+            capture_pageview: false,
+            capture_pageleave: true,
+            disable_session_recording: true,
+            disable_surveys: true,
+            loaded: (ph) => {
+              ph.capture("$pageview", { $current_url: window.location.href });
+            },
+          });
+        }
       });
+    };
+
+    const events = ["pointerdown", "keydown", "scroll"] as const;
+    const cleanupListeners = () => {
+      for (const evt of events) {
+        window.removeEventListener(evt, initAnalytics);
+      }
+    };
+
+    for (const evt of events) {
+      window.addEventListener(evt, initAnalytics, { once: true, passive: true });
     }
+
+    const timer = window.setTimeout(initAnalytics, 4500);
+    return () => {
+      window.clearTimeout(timer);
+      cleanupListeners();
+    };
   }, []);
 
   return (
-    <PHProvider client={posthog}>
+    <>
       <Suspense fallback={null}>
         <PostHogPageView />
       </Suspense>
       {children}
-    </PHProvider>
+    </>
   );
 }

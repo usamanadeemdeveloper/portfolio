@@ -7,6 +7,7 @@ import Projects from "../components/Projects";
 import Skills from "../components/Skills";
 import Testimonials from "../components/Testimonials";
 import WorkExperience from "../components/WorkExperience";
+import PersonStructuredData from "../components/PersonStructuredData";
 import { fetchSanityData } from "@/sanity/lib/fetchSanityData";
 import { ArrowUpIcon } from "@sanity/icons";
 
@@ -16,6 +17,7 @@ export default async function Home() {
 
   return (
     <div className="bg-background text-foreground min-h-screen snap-y snap-mandatory overflow-y-scroll overflow-x-hidden z-0 scroll-smooth scrollbar-thin scrollbar-track-slate-900/20 scrollbar-thumb-blue-500/20 hover:scrollbar-thumb-blue-500/40">
+      <PersonStructuredData pageInfo={pageInfo} socials={socials} />
       <Header socials={socials} />
 
       <section id="hero" className="snap-start h-screen">
@@ -24,35 +26,35 @@ export default async function Home() {
 
       <section
         id="about"
-        className="snap-center min-h-screen flex items-center"
+        className="snap-center min-h-screen flex items-center [content-visibility:auto] [contain-intrinsic-size:auto_100vh]"
       >
         <About pageInfo={pageInfo} />
       </section>
 
       <section
         id="experience"
-        className="snap-center min-h-screen flex items-center"
+        className="snap-center min-h-screen flex items-center [content-visibility:auto] [contain-intrinsic-size:auto_100vh]"
       >
         <WorkExperience experiences={experiences} />
       </section>
 
       <section
         id="skills"
-        className="snap-center min-h-screen flex items-center"
+        className="snap-center min-h-screen flex items-center [content-visibility:auto] [contain-intrinsic-size:auto_100vh]"
       >
         <Skills skills={skills} />
       </section>
 
       <section
         id="projects"
-        className="snap-start min-h-screen flex items-center"
+        className="snap-start min-h-screen flex items-center [content-visibility:auto] [contain-intrinsic-size:auto_100vh]"
       >
         <Projects projects={projects} />
       </section>
 
       <section
         id="testimonials"
-        className="snap-center min-h-screen flex items-center"
+        className="snap-center min-h-screen flex items-center [content-visibility:auto] [contain-intrinsic-size:auto_100vh]"
       >
         <Testimonials
           testimonials={testimonials ?? []}
@@ -65,7 +67,7 @@ export default async function Home() {
 
       <section
         id="contact"
-        className="snap-start min-h-screen flex items-center"
+        className="snap-start min-h-screen flex items-center [content-visibility:auto] [contain-intrinsic-size:auto_100vh]"
       >
         <ContactMe pageInfo={pageInfo} />
       </section>

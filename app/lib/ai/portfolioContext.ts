@@ -1,4 +1,6 @@
 import { fetchSanityData } from "@/sanity/lib/fetchSanityData";
+import getAgentProfile from "@/sanity/lib/getAgentProfile";
+import { SITE_URL } from "@/app/lib/siteConfig";
 
 function formatExperienceDate(dateStr?: string | null): string {
   if (!dateStr) return "";
@@ -25,20 +27,14 @@ export async function buildPortfolioContext(): Promise<{
     };
   }
 
-  const {
-    pageInfo,
-    experiences,
-    projects,
-    skills,
-    socials,
-    testimonials,
+  const [
+    { pageInfo, experiences, projects, skills, socials, testimonials },
     agentProfile,
-  } = await fetchSanityData();
+  ] = await Promise.all([fetchSanityData(), getAgentProfile()]);
 
   const ownerName = pageInfo?.name || "Usama Nadeem";
   const siteUrl =
-    pageInfo?.canonicalUrl?.replace(/\/$/, "") ||
-    "https://usamanadeem.vercel.app";
+    pageInfo?.canonicalUrl?.replace(/\/$/, "") || SITE_URL;
 
   // Fixed deterministic section ordering to maximize Gemini Implicit Prefix Caching
   const lines: string[] = [];

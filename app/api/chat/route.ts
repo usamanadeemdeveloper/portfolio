@@ -5,14 +5,13 @@ import {
   type PreferredLanguage,
 } from "@/app/lib/ai/chatService";
 import type { SimpleChatMessage } from "@/app/lib/ai/groqFallback";
+import { getClientIp } from "@/app/lib/requestIp";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
-    const clientIp =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
+    const clientIp = getClientIp(request);
     if (isRateLimited(clientIp)) {
       return NextResponse.json(
         { error: "Too many questions. Please wait a few minutes and try again." },
