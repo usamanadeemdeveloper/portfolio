@@ -26,7 +26,7 @@ function Hero({ pageInfo }: HeroProps) {
   });
 
   return (
-    <div className="min-h-screen flex flex-col space-y-6 sm:space-y-8 items-center justify-center text-center overflow-hidden px-4">
+    <div className="min-h-screen flex flex-col space-y-6 sm:space-y-8 items-center justify-center text-center overflow-hidden px-4 pt-16 sm:pt-20">
       <BackgroundCircles />
 
       {pageInfo?.heroImage && (
