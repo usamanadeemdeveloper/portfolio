@@ -51,7 +51,6 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
             person_profiles: "identified_only",
             capture_pageview: false,
             capture_pageleave: true,
-            disable_session_recording: true,
             disable_surveys: true,
             loaded: (ph) => {
               ph.capture("$pageview", { $current_url: window.location.href });
