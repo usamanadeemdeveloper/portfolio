@@ -57,7 +57,7 @@ function Skill({ skill }: SkillProps) {
         <motion.div
           style={{ rotateX, rotateY }}
           whileTap={{ scale: 0.95 }}
-          className={`relative w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 backdrop-blur-xl border rounded-2xl shadow-lg transition-all duration-500 ${
+          className={`relative w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 backdrop-blur-xl border rounded-2xl shadow-lg transition-colors duration-500 ${
             isSelected
               ? "bg-blue-600/20 border-blue-400 shadow-[0_0_26px_rgba(59,130,246,0.4)] ring-2 ring-blue-400/30"
               : "bg-white/[0.03] border-white/10 group-hover:border-blue-500/50 group-hover:bg-blue-500/10"
