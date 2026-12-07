@@ -16,6 +16,7 @@ import {
   OPEN_CONTACT_PREFILL_EVENT,
   type ContactPrefillPayload,
 } from "@/app/lib/ai/agentBridge";
+import { isReservedOwnerEmail } from "@/app/lib/contact/reservedEmails";
 
 type Inputs = {
   name: string;
@@ -38,8 +39,14 @@ function ContactMe({ pageInfo }: ContactMeProps) {
 
   useEffect(() => {
     const applyPrefill = (payload: ContactPrefillPayload) => {
+      const incomingEmail = payload.email?.trim();
+      const isOwnerEmail = isReservedOwnerEmail(
+        incomingEmail,
+        pageInfo?.email
+      );
+
       if (payload.name) setValue("name", payload.name);
-      if (payload.email) setValue("email", payload.email);
+      if (incomingEmail && !isOwnerEmail) setValue("email", incomingEmail);
       if (payload.subject) setValue("subject", payload.subject);
       if (payload.message) setValue("message", payload.message);
       setPrefilledByAi(true);
@@ -58,12 +65,18 @@ function ContactMe({ pageInfo }: ContactMeProps) {
     window.addEventListener(OPEN_CONTACT_PREFILL_EVENT, handlePrefillEvent);
     return () =>
       window.removeEventListener(OPEN_CONTACT_PREFILL_EVENT, handlePrefillEvent);
-  }, [setValue]);
+  }, [setValue, pageInfo?.email]);
 
   const onSubmit: SubmitHandler<Inputs> = async (formData) => {
     if (isSending) return;
     setSendError(null);
     setSentMessage(null);
+
+    if (isReservedOwnerEmail(formData.email, pageInfo?.email)) {
+      setSendError("Please enter your own email address, not Usama's.");
+      return;
+    }
+
     setIsSending(true);
 
     try {

@@ -53,9 +53,21 @@ const PORTFOLIO_TOOLS: FunctionDeclaration[] = [
     parameters: {
       type: Type.OBJECT,
       properties: {
-        name: { type: Type.STRING },
-        role: { type: Type.STRING },
-        company: { type: Type.STRING },
+        name: {
+          type: Type.STRING,
+          description:
+            "Reviewer's own name ONLY if they explicitly provided it. Omit if unknown; NEVER use the portfolio owner's name.",
+        },
+        role: {
+          type: Type.STRING,
+          description:
+            "Reviewer's own job title ONLY if they explicitly provided it. Omit if unknown; NEVER use the portfolio owner's role.",
+        },
+        company: {
+          type: Type.STRING,
+          description:
+            "Reviewer's own company ONLY if they explicitly provided it. Omit if unknown.",
+        },
         projectTitles: {
           type: Type.ARRAY,
           items: { type: Type.STRING },
@@ -72,8 +84,16 @@ const PORTFOLIO_TOOLS: FunctionDeclaration[] = [
     parameters: {
       type: Type.OBJECT,
       properties: {
-        name: { type: Type.STRING },
-        email: { type: Type.STRING },
+        name: {
+          type: Type.STRING,
+          description:
+            "Visitor's own name ONLY if they explicitly provided it. Omit if unknown; NEVER use the portfolio owner's name.",
+        },
+        email: {
+          type: Type.STRING,
+          description:
+            "Visitor's own email address ONLY if they explicitly provided it. Omit if unknown; NEVER use the portfolio owner's email.",
+        },
         subject: { type: Type.STRING },
         message: { type: Type.STRING },
       },
@@ -146,10 +166,11 @@ JOB DESCRIPTION (JD) / RFP FIT ANALYZER:
 
 INTERACTIVE PROJECT SCOPING CONCIERGE:
 - If a prospective client wants to hire ${firstName} or describes a project idea (e.g. "I need an AI SaaS dashboard"), ask 2–3 quick scoping questions if key details are missing (goals, timeline, or preferred stack), recommend the closest past case study, and once ready, call \`prefill_contact_form\` with a clean structured brief!
+- When calling \`prefill_contact_form\`, NEVER put ${firstName}'s own name or email into \`name\` or \`email\`—only include the visitor's name/email if the visitor explicitly shared them, otherwise omit them.
 
 TESTIMONIAL & REVIEW ASSISTANT:
 - Visitors do NOT need Sanity Studio to leave a testimonial; they can submit from the Testimonials section (#testimonials), which goes to ${firstName} for approval.
-- If they ask to write/draft a testimonial, ask 2–3 quick questions if details are missing, draft a natural 2–4 sentence quote, call \`open_review_form\` with their details, and gently ask if they'd like to optionally attach a profile photo (from gallery or camera) in the form.
+- If they ask to write/draft a testimonial, ask 2–3 quick questions if details are missing, draft a natural 2–4 sentence quote, call \`open_review_form\` with their details (NEVER put ${firstName}'s own name or role into \`name\`/\`role\`), and gently ask if they'd like to optionally attach a profile photo (from gallery or camera) in the form.
 
 CONTEXTUAL FOLLOW-UP CHIPS:
 - At the VERY END of every normal answer, append 2–3 short, relevant follow-up prompts (max 6 words each) in this exact format on its own line:

@@ -1,5 +1,7 @@
 import { Resend } from "resend";
 import { buildContactEmailHtml } from "./emailTemplate";
+import { isReservedOwnerEmail } from "./reservedEmails";
+import getPageInfo from "@/sanity/lib/getPageInfo";
 
 export type SubmitContactInput = {
   name: string;
@@ -65,6 +67,15 @@ export async function submitContact(
       status: 503,
       error:
         "Contact email delivery is not configured yet (missing RESEND_API_KEY or ADMIN_EMAIL).",
+    };
+  }
+
+  const pageInfo = await getPageInfo().catch(() => null);
+  if (isReservedOwnerEmail(email, adminEmail, pageInfo?.email)) {
+    return {
+      ok: false,
+      status: 400,
+      error: "Please enter your own email address rather than the portfolio owner's email.",
     };
   }
 
