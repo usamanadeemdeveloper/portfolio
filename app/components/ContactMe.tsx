@@ -250,7 +250,7 @@ function ContactMe({ pageInfo }: ContactMeProps) {
                 <div className="md:col-span-2 flex items-center gap-2 rounded-xl border border-blue-400/30 bg-blue-500/10 px-4 py-2.5 text-xs text-blue-200">
                   <SparklesIcon className="h-4 w-4 shrink-0 text-blue-400" />
                   <span>
-                    Drafted with Ask Usama AI — feel free to review or edit
+                    Drafted with Ask Usama AI feel free to review or edit
                     before dispatching.
                   </span>
                 </div>

@@ -41,7 +41,7 @@ export default function AiAssistantDrawer({
       },
       {
         id: "jd_fit",
-        text: "I have a job description or project brief — check fit",
+        text: "I have a job description or project brief check fit",
       },
       {
         id: "availability",

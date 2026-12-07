@@ -229,7 +229,7 @@ export function ReviewModal({
                   <div className="flex items-center gap-2 rounded-xl border border-blue-400/30 bg-blue-500/10 px-3.5 py-2.5 text-xs text-blue-200">
                     <SparklesIcon className="h-4 w-4 shrink-0 text-blue-400" />
                     <span>
-                      Drafted with Ask Usama AI — feel free to edit anything
+                      Drafted with Ask Usama AI feel free to edit anything
                       before submitting.
                     </span>
                   </div>

@@ -72,7 +72,7 @@ export function ContactPage({ data }: { data: CaseStudyData }) {
         </View>
       </View>
 
-      <PdfFooter label={`${data.name} — ${data.siteUrl}`} />
+      <PdfFooter label={`${data.name} : ${data.siteUrl}`} />
     </Page>
   );
 }

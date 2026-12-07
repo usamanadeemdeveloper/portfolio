@@ -183,7 +183,7 @@ export async function submitTestimonial(
   const { error: sendError } = await resend.emails.send({
     from: fromEmail,
     to: [adminEmail],
-    subject: `New Testimonial from ${name} — Approval Needed`,
+    subject: `New Testimonial from ${name}. Approval Needed`,
     html: buildReviewEmailHtml({
       reviewerName: name,
       role,
