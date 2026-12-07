@@ -13,6 +13,22 @@
  */
 
 // Source: schema.json
+export type AgentProfile = {
+  _id: string;
+  _type: "agentProfile";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  preferencesNotes?: string;
+  customFaqs?: Array<{
+    category?: string;
+    question?: string;
+    answer?: string;
+    _key: string;
+  }>;
+};
+
 export type Testimonial = {
   _id: string;
   _type: "testimonial";
@@ -329,7 +345,7 @@ export type SanityAssetSourceData = {
   url?: string;
 };
 
-export type AllSanitySchemaTypes = Testimonial | Projects | Social | Experience | Skill | PageInfo | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageHotspot | SanityImageCrop | SanityFileAsset | SanityImageAsset | SanityImageMetadata | Geopoint | Slug | SanityAssetSourceData;
+export type AllSanitySchemaTypes = AgentProfile | Testimonial | Projects | Social | Experience | Skill | PageInfo | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageHotspot | SanityImageCrop | SanityFileAsset | SanityImageAsset | SanityImageMetadata | Geopoint | Slug | SanityAssetSourceData;
 export declare const internalGroqTypeReferenceTo: unique symbol;
 // Source: app/lib/pdf/getCaseStudyData.ts
 // Variable: CASE_STUDY_PROJECTS_QUERY
@@ -361,6 +377,20 @@ export type CASE_STUDY_PROJECTS_QUERYResult = Array<{
     title: string | null;
   }> | null;
 }>;
+
+// Source: sanity/lib/getAgentProfile.ts
+// Variable: AGENT_PROFILE_QUERY
+// Query: *[_type == "agentProfile"][0]{    _id,    title,    preferencesNotes,    customFaqs[]{      category,      question,      answer    }  }
+export type AGENT_PROFILE_QUERYResult = {
+  _id: string;
+  title: string | null;
+  preferencesNotes: string | null;
+  customFaqs: Array<{
+    category: string | null;
+    question: string | null;
+    answer: string | null;
+  }> | null;
+} | null;
 
 // Source: sanity/lib/getExperience.ts
 // Variable: EXPERIENCE_QUERY
@@ -625,6 +655,7 @@ import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
     "\n  *[_type == \"projects\" && (!defined($slug) || slug.current == $slug)] | order(year desc, _createdAt desc) {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    coreTech,\n    year,\n    platform,\n    images,\n    technologies[]->{\n      _id,\n      title\n    }\n  }\n": CASE_STUDY_PROJECTS_QUERYResult;
+    "\n  *[_type == \"agentProfile\"][0]{\n    _id,\n    title,\n    preferencesNotes,\n    customFaqs[]{\n      category,\n      question,\n      answer\n    }\n  }\n": AGENT_PROFILE_QUERYResult;
     "\n  *[_type == \"experience\"] | order(\n    isCurrentlyWorkingHere desc, \n    dateEnded desc, \n    dateStarted desc\n  ) {\n    _id,\n    jobTitle,\n    companyName,\n    companyImage,\n    dateStarted,\n    dateEnded,\n    isCurrentlyWorkingHere,\n    points,\n    technologies[]->{\n      _id,\n      image,\n      title,\n      progress,\n    }\n  }\n": EXPERIENCE_QUERYResult;
     "*[_type == \"pageInfo\"][0]": GetPageInfoResult;
     "\n  *[_type == \"projects\" && slug.current == $slug][0] {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    seoDescription,\n    images,\n    coreTech,\n    year,\n    platform,\n    impactMetrics,\n    technologies[]->{\n      _id,\n      title,\n      image\n    }\n  }\n": PROJECT_BY_SLUG_QUERYResult;

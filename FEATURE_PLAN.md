@@ -97,11 +97,13 @@
 ## Step 8: Studio-Only AI Knowledge Base & Full Agentic Portfolio Upgrade
 **Goal:** Give visitors a true tool-using portfolio agent that accompanies them across the entire site, answers personal/technical nuances from a private Sanity Studio-only knowledge base, and acts on their behalf—with **100% full-recall accuracy** and lean RPM/TPM usage.
 
-- [ ] Create Studio-only `agentProfile` schema (`sanity/schemaTypes/agentProfile.ts`) with engineering preferences (frontend/backend/AI), hobbies/food/interests, work style, and custom Q&As (never rendered on public UI; fed only into `app/lib/ai/portfolioContext.ts`)
-- [ ] Register `agentProfile` in `sanity/schemaTypes/index.ts`, create `sanity/lib/getAgentProfile.ts`, and run `pnpm typegen`
-- [ ] Optimize `app/lib/ai/portfolioContext.ts` for **100% recall + Gemini Implicit Caching**: keep static system rules + full structured portfolio data (`skills`, `experiences`, `projects` + `impactMetrics`, `testimonials`, `agentProfile`) in a fixed prefix order at the top, and add **Starter-Prompt Response Caching** (0 RPM/0 tokens for repeated starter clicks)
-- [ ] Upgrade `app/api/chat/route.ts` with smart clarification rules (e.g., asking whether "what Usama likes most" means frontend, backend, AI, food, or hobbies) and **single-turn** Gemini function-calling UI tools (`filter_projects_by_tech`, `scroll_to_section`, `open_review_form`, `prefill_contact_form`, `download_case_study_pdf`) that execute on the client without a second Gemini round-trip
-- [ ] Add **Job Description / RFP Fit Analyzer** & **Interactive Project Scoping Concierge** (cross-referencing Sanity skills, experience, and `impactMetrics`, then pre-filling the Resend Contact Form)
-- [ ] Render **Contextual Follow-Up Action Chips** below AI responses in `app/components/AiAssistant/ChatTab.tsx` and wire client-side UI action bridges
-- [ ] Add **Automatic Free Groq Fallback (`GROQ_API_KEY`)** in `app/lib/ai/groqFallback.ts`: if Gemini returns `429` (rate limit) or `503`, seamlessly stream the response from Groq's free-tier API using the same full-recall Sanity context
-- [ ] Verify `pnpm lint` and `pnpm build`
+- [x] Create Studio-only `agentProfile` schema (`sanity/schemaTypes/agentProfile.ts`) with one freeform `preferencesNotes` box + optional `customFaqs` (never rendered on public UI; fed only into `app/lib/ai/portfolioContext.ts`)
+- [x] Register `agentProfile` in `sanity/schemaTypes/index.ts` and create `sanity/lib/getAgentProfile.ts`
+- [x] Run `pnpm typegen` to regenerate `sanity.types.ts`
+- [x] Optimize `app/lib/ai/portfolioContext.ts` for **100% recall + Gemini Implicit Caching** and add `app/lib/ai/responseCache.ts` (0 RPM/0 tokens for repeated starter clicks)
+- [x] Upgrade `app/lib/ai/chatService.ts` + thin `app/api/chat/route.ts` with smart clarification rules and **single-turn** Gemini function-calling UI tools (`filter_projects_by_tech`, `scroll_to_section`, `open_review_form`, `prefill_contact_form`, `download_case_study_pdf`)
+- [x] Add **Job Description / RFP Fit Analyzer** & **Interactive Project Scoping Concierge** (cross-referencing Sanity skills, experience, and `impactMetrics`, then pre-filling `ContactMe.tsx`)
+- [x] Render **Contextual Follow-Up Action Chips** & **Agent Action Cards** in `app/components/AiAssistant/ChatTab.tsx` (`agentMessageParser.ts`) and wire `app/lib/ai/agentBridge.ts`
+- [x] Add **Automatic Free Groq Fallback (`GROQ_API_KEY`)** in `app/lib/ai/groqFallback.ts`
+- [x] Add **Voice Input & Multilingual Support** (`app/lib/ai/transcribeAudio.ts`, `app/api/transcribe/route.ts`, `VoiceMicControl.tsx`, `Auto / EN / اردو / Roman / AR` selector, and mid-sentence self-correction handling)
+- [x] Verify `pnpm lint` and `pnpm build`

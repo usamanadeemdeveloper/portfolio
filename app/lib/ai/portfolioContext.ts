@@ -25,14 +25,22 @@ export async function buildPortfolioContext(): Promise<{
     };
   }
 
-  const { pageInfo, experiences, projects, skills, socials, testimonials } =
-    await fetchSanityData();
+  const {
+    pageInfo,
+    experiences,
+    projects,
+    skills,
+    socials,
+    testimonials,
+    agentProfile,
+  } = await fetchSanityData();
 
   const ownerName = pageInfo?.name || "Usama Nadeem";
   const siteUrl =
     pageInfo?.canonicalUrl?.replace(/\/$/, "") ||
     "https://usamanadeem.vercel.app";
 
+  // Fixed deterministic section ordering to maximize Gemini Implicit Prefix Caching
   const lines: string[] = [];
 
   lines.push(`# Profile`);
@@ -132,6 +140,23 @@ export async function buildPortfolioContext(): Promise<{
       }
       if (t.quote) {
         lines.push(`  Quote: "${t.quote}"`);
+      }
+    }
+  }
+
+  if (agentProfile) {
+    lines.push(`\n# Personal & Engineering Preferences (Studio Knowledge Base)`);
+    if (agentProfile.preferencesNotes) {
+      lines.push(agentProfile.preferencesNotes);
+    }
+    if (agentProfile.customFaqs && agentProfile.customFaqs.length > 0) {
+      lines.push(`Custom Q&A:`);
+      for (const faq of agentProfile.customFaqs) {
+        if (faq?.question && faq?.answer) {
+          const cat = faq.category ? `[${faq.category}] ` : "";
+          lines.push(`- ${cat}Q: ${faq.question}`);
+          lines.push(`  A: ${faq.answer}`);
+        }
       }
     }
   }

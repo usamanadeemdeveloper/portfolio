@@ -55,7 +55,7 @@ export async function submitTestimonial(
     return {
       ok: false,
       status: 400,
-      error: "Please enter your name (2–80 characters).",
+      error: "Please enter your name (2-80 characters).",
     };
   }
 
@@ -63,7 +63,7 @@ export async function submitTestimonial(
     return {
       ok: false,
       status: 400,
-      error: "Please enter your role or title (2–100 characters).",
+      error: "Please enter your role or title (2-100 characters).",
     };
   }
 

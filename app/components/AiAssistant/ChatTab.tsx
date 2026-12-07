@@ -5,23 +5,33 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import {
+  ArrowDownTrayIcon,
+  ArrowRightIcon,
   CalendarDaysIcon,
   ChatBubbleBottomCenterTextIcon,
   CheckIcon,
   ChevronRightIcon,
   ClipboardDocumentIcon,
   CodeBracketSquareIcon,
+  DocumentMagnifyingGlassIcon,
   DocumentTextIcon,
+  EnvelopeIcon,
+  FunnelIcon,
   PaperAirplaneIcon,
   SparklesIcon,
   UserIcon,
 } from "@heroicons/react/24/outline";
 import { chatMarkdownComponents } from "./chatMarkdown";
-import { ChatMessage } from "./types";
+import { ChatMessage, type PreferredLanguage } from "./types";
+import { parseAgentMessage } from "./agentMessageParser";
+import { VoiceMicControl } from "./VoiceMicControl";
 import {
-  dispatchOpenReviewModal,
-  ReviewPrefillPayload,
-} from "@/app/lib/testimonials/reviewBridge";
+  dispatchPrefillContactForm,
+  type AgentAction,
+} from "@/app/lib/ai/agentBridge";
+import { dispatchOpenReviewModal } from "@/app/lib/testimonials/reviewBridge";
+import { useTechFilter } from "@/app/components/TechFilterContext";
+import { trackCaseStudyPdfDownloaded } from "@/app/lib/analytics";
 
 type StarterPrompt = {
   id: string;
@@ -36,6 +46,7 @@ type ChatTabProps = {
   isStreaming: boolean;
   isOpen: boolean;
   error: string | null;
+  preferredLanguage: PreferredLanguage;
   onInputChange: (value: string) => void;
   onSendMessage: (text: string) => void;
   onCloseDrawer: () => void;
@@ -45,38 +56,50 @@ const PROMPT_ICONS: Record<string, typeof UserIcon> = {
   summary: UserIcon,
   projects: CodeBracketSquareIcon,
   availability: CalendarDaysIcon,
+  jd_fit: DocumentMagnifyingGlassIcon,
   contact: DocumentTextIcon,
   testimonial: ChatBubbleBottomCenterTextIcon,
 };
 
-function parseTestimonialDraft(content: string): {
-  cleanContent: string;
-  draft: ReviewPrefillPayload | null;
+function getActionMeta(action: AgentAction): {
+  title: string;
+  buttonLabel: string;
+  Icon: typeof SparklesIcon;
 } {
-  const fullMatch = content.match(/\[\[TESTIMONIAL_DRAFT:(\{[\s\S]*?\})\]\]/);
-  if (fullMatch) {
-    const cleanContent = content.replace(fullMatch[0], "").trim();
-    try {
-      const parsed = JSON.parse(fullMatch[1]) as ReviewPrefillPayload;
-      if (parsed && typeof parsed.quote === "string" && parsed.quote.trim()) {
-        return { cleanContent, draft: parsed };
-      }
-    } catch {
-      return { cleanContent, draft: null };
-    }
-    return { cleanContent, draft: null };
+  switch (action.type) {
+    case "filter_projects_by_tech":
+      return {
+        title: `Filter by ${action.payload.tech}`,
+        buttonLabel: `Show ${action.payload.tech} Projects & Roles`,
+        Icon: FunnelIcon,
+      };
+    case "scroll_to_section":
+      return {
+        title: `Navigate to ${action.payload.section}`,
+        buttonLabel: `Jump to ${action.payload.section.charAt(0).toUpperCase() + action.payload.section.slice(1)}`,
+        Icon: ArrowRightIcon,
+      };
+    case "open_review_form":
+      return {
+        title: "Review Draft Ready",
+        buttonLabel: "Open in Review Form",
+        Icon: SparklesIcon,
+      };
+    case "prefill_contact_form":
+      return {
+        title: "Project Brief Ready",
+        buttonLabel: "Load into Contact Form",
+        Icon: EnvelopeIcon,
+      };
+    case "download_case_study_pdf":
+      return {
+        title: action.payload.slug
+          ? "Project Case Study PDF"
+          : "Full Portfolio PDF",
+        buttonLabel: "Download Case Study PDF",
+        Icon: ArrowDownTrayIcon,
+      };
   }
-
-  // Hide partial tag while streaming
-  const partialIdx = content.indexOf("[[TESTIMONIAL_DRAFT");
-  if (partialIdx !== -1) {
-    return {
-      cleanContent: content.slice(0, partialIdx).trim(),
-      draft: null,
-    };
-  }
-
-  return { cleanContent: content, draft: null };
 }
 
 export function ChatTab({
@@ -87,15 +110,18 @@ export function ChatTab({
   isStreaming,
   isOpen,
   error,
+  preferredLanguage,
   onInputChange,
   onSendMessage,
   onCloseDrawer,
 }: ChatTabProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const { setSelectedTech } = useTechFilter();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -141,16 +167,49 @@ export function ChatTab({
     }
   }
 
-  function handleOpenDraftInForm(draft: ReviewPrefillPayload) {
-    dispatchOpenReviewModal({ ...draft, fromAi: true });
-    onCloseDrawer();
-
+  function navigateToSection(sectionId: string) {
     if (pathname === "/") {
       document
-        .getElementById("testimonials")
+        .getElementById(sectionId)
         ?.scrollIntoView({ behavior: "smooth" });
     } else {
-      router.push("/#testimonials");
+      router.push(`/#${sectionId}`);
+    }
+  }
+
+  function handleExecuteAction(action: AgentAction) {
+    switch (action.type) {
+      case "filter_projects_by_tech":
+        setSelectedTech(action.payload.tech);
+        onCloseDrawer();
+        navigateToSection("projects");
+        break;
+      case "scroll_to_section":
+        onCloseDrawer();
+        navigateToSection(action.payload.section);
+        break;
+      case "open_review_form":
+        dispatchOpenReviewModal({ ...action.payload, fromAi: true });
+        onCloseDrawer();
+        navigateToSection("testimonials");
+        break;
+      case "prefill_contact_form":
+        dispatchPrefillContactForm(action.payload);
+        onCloseDrawer();
+        navigateToSection("contact");
+        break;
+      case "download_case_study_pdf": {
+        const slug = action.payload.slug?.trim();
+        trackCaseStudyPdfDownloaded({
+          scope: slug ? "single" : "full",
+          slug: slug || undefined,
+        });
+        const href = slug
+          ? `/api/case-study?slug=${encodeURIComponent(slug)}&download=1`
+          : "/api/case-study?download=1";
+        window.open(href, "_blank", "noopener,noreferrer");
+        break;
+      }
     }
   }
 
@@ -161,10 +220,9 @@ export function ChatTab({
           <div className="space-y-4 pt-1">
             <div className="rounded-2xl border border-blue-400/20 bg-blue-500/5 p-3.5">
               <p className="text-xs leading-relaxed text-white/75">
-                In a hurry? Ask anything about{" "}
+                Ask or speak in any language (English, اردو, Roman Urdu) about{" "}
                 <span className="font-medium text-white">{ownerName}</span>
-                &apos;s experience, stack, projects, or availability—or let AI
-                draft a testimonial for you:
+                —paste a job description, scope a project, or draft a review:
               </p>
             </div>
             <div className="space-y-2">
@@ -195,99 +253,130 @@ export function ChatTab({
             if (msg.role === "user") {
               return (
                 <div key={idx} className="flex justify-end">
-                  <div className="max-w-[84%] rounded-2xl rounded-br-sm bg-gradient-to-br from-blue-600 to-blue-700 px-3.5 py-2.5 text-xs leading-relaxed text-white shadow-md">
+                  <div className="max-w-[84%] rounded-2xl rounded-br-sm bg-gradient-to-br from-blue-600 to-blue-700 px-3.5 py-2.5 text-xs leading-relaxed text-white shadow-md whitespace-pre-wrap">
                     {msg.content}
                   </div>
                 </div>
               );
             }
 
-            const { cleanContent, draft } = parseTestimonialDraft(msg.content);
+            const { cleanContent, actions, followUpChips } = parseAgentMessage(
+              msg.content
+            );
 
             return (
-              <div key={idx} className="flex items-start gap-2.5">
-                <Image
-                  src="/ai-avatar.jpeg"
-                  alt={`${ownerName} AI Avatar`}
-                  width={24}
-                  height={24}
-                  className="mt-0.5 h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-blue-400/35"
-                />
+              <div key={idx} className="space-y-2.5">
+                <div className="flex items-start gap-2.5">
+                  <Image
+                    src="/ai-avatar.jpeg"
+                    alt={`${ownerName} AI Avatar`}
+                    width={24}
+                    height={24}
+                    className="mt-0.5 h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-blue-400/35"
+                  />
 
-                <div className="group relative max-w-[85%] rounded-2xl rounded-tl-sm border border-white/10 bg-slate-900/80 px-3.5 py-2.5 text-xs leading-relaxed text-white/90 shadow-sm">
-                  {cleanContent || draft ? (
-                    <div>
-                      {cleanContent && (
-                        <ReactMarkdown components={chatMarkdownComponents}>
-                          {cleanContent}
-                        </ReactMarkdown>
-                      )}
+                  <div className="group relative max-w-[85%] rounded-2xl rounded-tl-sm border border-white/10 bg-slate-900/80 px-3.5 py-2.5 text-xs leading-relaxed text-white/90 shadow-sm">
+                    {cleanContent || actions.length > 0 ? (
+                      <div>
+                        {cleanContent && (
+                          <ReactMarkdown components={chatMarkdownComponents}>
+                            {cleanContent}
+                          </ReactMarkdown>
+                        )}
 
-                      {draft && (
-                        <div className="mt-3 rounded-xl border border-blue-400/30 bg-blue-600/10 p-3 space-y-2.5">
-                          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-300">
-                            <SparklesIcon className="h-3.5 w-3.5 shrink-0 text-blue-400" />
-                            <span>Review Draft Ready</span>
+                        {actions.map((action, actionIdx) => {
+                          const { title, buttonLabel, Icon } =
+                            getActionMeta(action);
+                          return (
+                            <div
+                              key={`${action.type}-${actionIdx}`}
+                              className="mt-3 rounded-xl border border-blue-400/30 bg-blue-600/10 p-3 space-y-2"
+                            >
+                              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-300">
+                                <Icon className="h-3.5 w-3.5 shrink-0 text-blue-400" />
+                                <span>{title}</span>
+                              </div>
+                              {action.type === "open_review_form" &&
+                                action.payload.quote && (
+                                  <p className="text-[11px] italic text-white/75 line-clamp-3">
+                                    &ldquo;{action.payload.quote}&rdquo;
+                                  </p>
+                                )}
+                              <button
+                                type="button"
+                                onClick={() => handleExecuteAction(action)}
+                                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-blue-500 transition-colors cursor-pointer"
+                              >
+                                <span>{buttonLabel}</span>
+                                <ChevronRightIcon className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          );
+                        })}
+
+                        {isStreaming && isLastAssistant ? (
+                          <span
+                            aria-hidden="true"
+                            className="mt-1 inline-block h-3.5 w-1.5 animate-pulse rounded-xs bg-blue-400 align-middle"
+                          />
+                        ) : (
+                          <div className="mt-1.5 flex items-center justify-end">
+                            <button
+                              type="button"
+                              onClick={() => void handleCopy(cleanContent, idx)}
+                              aria-label="Copy response"
+                              title="Copy response"
+                              className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] text-white/40 hover:bg-white/10 hover:text-white/80 transition-colors cursor-pointer"
+                            >
+                              {copiedIndex === idx ? (
+                                <>
+                                  <CheckIcon className="h-3 w-3 text-emerald-400" />
+                                  <span className="text-emerald-400">
+                                    Copied
+                                  </span>
+                                </>
+                              ) : (
+                                <>
+                                  <ClipboardDocumentIcon className="h-3 w-3" />
+                                  <span>Copy</span>
+                                </>
+                              )}
+                            </button>
                           </div>
-                          <p className="text-[11px] italic text-white/75 line-clamp-3">
-                            &ldquo;{draft.quote}&rdquo;
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenDraftInForm(draft)}
-                            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-blue-500 transition-colors cursor-pointer"
-                          >
-                            <span>Open in Review Form</span>
-                            <ChevronRightIcon className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      )}
-
-                      {isStreaming && isLastAssistant ? (
-                        <span
-                          aria-hidden="true"
-                          className="mt-1 inline-block h-3.5 w-1.5 animate-pulse rounded-xs bg-blue-400 align-middle"
-                        />
-                      ) : (
-                        <div className="mt-1.5 flex justify-end">
-                          <button
-                            type="button"
-                            onClick={() => void handleCopy(cleanContent, idx)}
-                            aria-label="Copy response"
-                            title="Copy response"
-                            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] text-white/40 hover:bg-white/10 hover:text-white/80 transition-colors cursor-pointer"
-                          >
-                            {copiedIndex === idx ? (
-                              <>
-                                <CheckIcon className="h-3 w-3 text-emerald-400" />
-                                <span className="text-emerald-400">Copied</span>
-                              </>
-                            ) : (
-                              <>
-                                <ClipboardDocumentIcon className="h-3 w-3" />
-                                <span>Copy</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-1.5 py-0.5 text-white/50">
-                      <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-bounce [animation-delay:-0.2s]" />
-                      <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-bounce [animation-delay:-0.1s]" />
-                      <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-bounce" />
-                    </div>
-                  )}
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-1.5 py-0.5 text-white/50">
+                        <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-bounce [animation-delay:-0.2s]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-bounce [animation-delay:-0.1s]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-bounce" />
+                      </div>
+                    )}
+                  </div>
                 </div>
+
+                {isLastAssistant && !isStreaming && followUpChips.length > 0 && (
+                  <div className="pl-8 flex flex-wrap gap-1.5">
+                    {followUpChips.map((chip) => (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => onSendMessage(chip)}
+                        className="rounded-full border border-blue-400/25 bg-blue-500/10 px-3 py-1 text-[11px] font-medium text-blue-200 hover:border-blue-400/60 hover:bg-blue-500/20 transition-colors cursor-pointer"
+                      >
+                        {chip}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             );
           })
         )}
 
-        {error && (
+        {(error || voiceError) && (
           <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
-            {error}
+            {error || voiceError}
           </div>
         )}
 
@@ -305,9 +394,18 @@ export function ChatTab({
             value={input}
             onChange={(e) => onInputChange(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask about skills, projects, or draft a review..."
+            placeholder="Ask or tap mic (EN, اردو, Roman)..."
             disabled={isStreaming}
             className="max-h-32 min-h-[24px] flex-1 resize-none bg-transparent py-1 text-sm leading-relaxed text-white placeholder-white/50 outline-none"
+          />
+          <VoiceMicControl
+            preferredLanguage={preferredLanguage}
+            disabled={isStreaming}
+            onTranscriptReady={(text) => {
+              setVoiceError(null);
+              onSendMessage(text);
+            }}
+            onError={(msg) => setVoiceError(msg)}
           />
           <button
             type="submit"
@@ -319,9 +417,9 @@ export function ChatTab({
           </button>
         </div>
         <p className="mt-1.5 px-1 text-[10px] text-white/40">
-          Press <kbd className="font-mono text-white/55">Enter</kbd> to send ·{" "}
-          <kbd className="font-mono text-white/55">Shift + Enter</kbd> for new
-          line
+          Tap mic to speak &amp; auto-send ·{" "}
+          <kbd className="font-mono text-white/55">Enter</kbd> to send ·{" "}
+          <kbd className="font-mono text-white/55">Shift + Enter</kbd> new line
         </p>
       </form>
     </>

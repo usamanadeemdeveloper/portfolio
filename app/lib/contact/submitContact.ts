@@ -29,7 +29,7 @@ export async function submitContact(
     return {
       ok: false,
       status: 400,
-      error: "Please enter your name (2–80 characters).",
+      error: "Please enter your name (2-80 characters).",
     };
   }
 
