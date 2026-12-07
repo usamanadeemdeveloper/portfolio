@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
         hostname: "cdn.sanity.io",
       },
     ],
-    minimumCacheTTL: 3600,
+    minimumCacheTTL: 2678400,
   },
   async headers() {
     return [

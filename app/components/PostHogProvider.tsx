@@ -71,7 +71,7 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
       window.addEventListener(evt, initAnalytics, { once: true, passive: true });
     }
 
-    const timer = window.setTimeout(initAnalytics, 4500);
+    const timer = window.setTimeout(initAnalytics, 7500);
     return () => {
       window.clearTimeout(timer);
       cleanupListeners();
