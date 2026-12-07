@@ -26,35 +26,35 @@ export default async function Home() {
 
       <section
         id="about"
-        className="snap-center min-h-screen flex items-center [content-visibility:auto] [contain-intrinsic-size:auto_100vh]"
+        className="snap-center min-h-screen flex items-center"
       >
         <About pageInfo={pageInfo} />
       </section>
 
       <section
         id="experience"
-        className="snap-center min-h-screen flex items-center [content-visibility:auto] [contain-intrinsic-size:auto_100vh]"
+        className="snap-center min-h-screen flex items-center"
       >
         <WorkExperience experiences={experiences} />
       </section>
 
       <section
         id="skills"
-        className="snap-center min-h-screen flex items-center [content-visibility:auto] [contain-intrinsic-size:auto_100vh]"
+        className="snap-center min-h-screen flex items-center"
       >
         <Skills skills={skills} />
       </section>
 
       <section
         id="projects"
-        className="snap-start min-h-screen flex items-center [content-visibility:auto] [contain-intrinsic-size:auto_100vh]"
+        className="snap-start min-h-screen flex items-center"
       >
         <Projects projects={projects} />
       </section>
 
       <section
         id="testimonials"
-        className="snap-center min-h-screen flex items-center [content-visibility:auto] [contain-intrinsic-size:auto_100vh]"
+        className="snap-center min-h-screen flex items-center"
       >
         <Testimonials
           testimonials={testimonials ?? []}
@@ -67,7 +67,7 @@ export default async function Home() {
 
       <section
         id="contact"
-        className="snap-start min-h-screen flex items-center [content-visibility:auto] [contain-intrinsic-size:auto_100vh]"
+        className="snap-start min-h-screen flex items-center"
       >
         <ContactMe pageInfo={pageInfo} />
       </section>

@@ -80,3 +80,48 @@ body {
     transform: translateX(120%) skewX(-20deg);
   }
 }
+
+/* =========================
+   ABOVE-THE-FOLD ENTRANCES
+   ========================= */
+
+@keyframes headerSlideLeft {
+  from {
+    transform: translateX(-500px) scale(0.5);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes headerSlideRight {
+  from {
+    transform: translateX(500px) scale(0.5);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes heroFadeUp {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-entrance {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

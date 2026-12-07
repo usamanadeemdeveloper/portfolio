@@ -2,7 +2,6 @@
 import { trackCaseStudyPdfDownloaded } from "@/app/lib/analytics";
 import { DocumentArrowDownIcon } from "@heroicons/react/24/outline";
 import { SocialIcon } from "react-social-icons";
-import { motion } from "framer-motion";
 import Link from "next/link";
 import { GetSocialsResult } from "@/sanity.types";
 
@@ -13,13 +12,7 @@ type HeaderProps = {
 function Header({ socials }: HeaderProps) {
   return (
     <header className="sticky top-0 p-5 flex items-start justify-between max-w-7xl mx-auto z-20 xl:items-center">
-      <motion.div
-        initial={{ x: -500, opacity: 0, scale: 0.5 }}
-        animate={{ x: 0, opacity: 1, scale: 1 }}
-        transition={{ duration: 1.5 }}
-        style={{ willChange: "transform" }}
-        className="flex flex-row items-center"
-      >
+      <div className="motion-entrance flex flex-row items-center animate-[headerSlideLeft_1.5s_cubic-bezier(0.16,1,0.3,1)_both] will-change-transform">
         {socials.map((social) => (
           <SocialIcon
             title={social.title || "Social profile"}
@@ -30,15 +23,9 @@ function Header({ socials }: HeaderProps) {
             fgColor="var(--color-primary)"
           />
         ))}
-      </motion.div>
+      </div>
 
-      <motion.div
-        initial={{ x: 500, opacity: 0, scale: 0.5 }}
-        animate={{ x: 0, opacity: 1, scale: 1 }}
-        style={{ willChange: "transform" }}
-        transition={{ duration: 1.5 }}
-        className="flex flex-row items-center gap-4"
-      >
+      <div className="motion-entrance flex flex-row items-center gap-4 animate-[headerSlideRight_1.5s_cubic-bezier(0.16,1,0.3,1)_both] will-change-transform">
         <a
           href="/api/case-study?download=1"
           target="_blank"
@@ -69,7 +56,7 @@ function Header({ socials }: HeaderProps) {
             Get In Touch
           </span>
         </Link>
-      </motion.div>
+      </div>
     </header>
   );
 }

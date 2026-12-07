@@ -62,11 +62,12 @@ function Hero({ pageInfo }: HeroProps) {
         </h2>
 
         <div className="pt-8 sm:pt-10 flex flex-wrap justify-center gap-3 sm:gap-4">
-          {sections.map((section) => (
+          {sections.map((section, i) => (
             <Link
               key={section}
               href={`#${section}`}
-              className="heroButton capitalize inline-block transition-transform duration-200 hover:-translate-y-0.5 hover:scale-105 active:scale-95"
+              style={{ animationDelay: `${0.3 + i * 0.1}s` }}
+              className="motion-entrance heroButton capitalize inline-block animate-[heroFadeUp_0.4s_cubic-bezier(0.16,1,0.3,1)_both] transition-transform duration-200 hover:-translate-y-0.5 hover:scale-105 active:scale-95"
             >
               {section}
             </Link>
@@ -74,7 +75,10 @@ function Hero({ pageInfo }: HeroProps) {
         </div>
 
         {pageInfo?.bookingUrl && (
-          <div className="pt-5 flex justify-center">
+          <div
+            style={{ animationDelay: "0.75s" }}
+            className="motion-entrance pt-5 flex justify-center animate-[heroFadeUp_0.45s_cubic-bezier(0.16,1,0.3,1)_both]"
+          >
             <a
               href={pageInfo.bookingUrl}
               target="_blank"

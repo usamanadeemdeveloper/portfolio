@@ -3,23 +3,13 @@
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
-import {
-  BoltIcon,
-  ChatBubbleLeftRightIcon,
-  TrashIcon,
-  XMarkIcon,
-} from "@heroicons/react/24/outline";
-import { AiAssistantDrawerProps, LANGUAGE_OPTIONS } from "./types";
+import { AiAssistantDrawerProps } from "./types";
 import { usePortfolioChat } from "@/app/hooks/usePortfolioChat";
 import { trackAiDrawerOpened } from "@/app/lib/analytics";
 
-const ChatTab = dynamic(() => import("./ChatTab").then((m) => m.ChatTab), {
-  ssr: false,
-});
-const QuickActionsTab = dynamic(
-  () => import("./QuickActionsTab").then((m) => m.QuickActionsTab),
-  { ssr: false }
+const AiDrawerPanel = dynamic(
+  () => import("./AiDrawerPanel").then((m) => m.AiDrawerPanel),
+  { ssr: false },
 );
 
 export default function AiAssistantDrawer({
@@ -51,7 +41,7 @@ export default function AiAssistantDrawer({
         text: "Help me write & submit a testimonial",
       },
     ],
-    [firstName]
+    [firstName],
   );
 
   const {
@@ -69,6 +59,8 @@ export default function AiAssistantDrawer({
     sendMessage,
     handleClear,
   } = usePortfolioChat();
+
+  const hasOpenedOrMessages = isOpen || messages.length > 0;
 
   return (
     <>
@@ -105,156 +97,27 @@ export default function AiAssistantDrawer({
         </kbd>
       </button>
 
-      <AnimatePresence>
-        {isOpen && (
-          <div className="fixed inset-0 z-50 flex justify-end">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsOpen(false)}
-              className="fixed inset-0 bg-black/65 backdrop-blur-sm"
-            />
-
-            <motion.aside
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              role="dialog"
-              aria-modal="true"
-              aria-label={`Ask ${firstName} AI Drawer`}
-              className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-white/10 bg-[#070E1E]/95 text-foreground shadow-2xl backdrop-blur-2xl"
-            >
-              <div className="bg-gradient-to-b from-blue-950/40 to-transparent border-b border-white/10 px-5 pt-4 pb-3 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Image
-                      src="/ai-avatar.jpeg"
-                      alt={`${firstName} AI Avatar`}
-                      width={40}
-                      height={40}
-                      className="h-10 w-10 rounded-xl object-cover ring-1 ring-blue-400/40 shadow-md"
-                    />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h2 className="text-sm font-semibold text-white tracking-tight">
-                          Ask {firstName} AI
-                        </h2>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-400/25 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                          Live
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-white/50">
-                        Voice + Multilingual · Grounded in Sanity
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1">
-                    {messages.length > 0 && activeTab === "chat" && (
-                      <button
-                        type="button"
-                        onClick={handleClear}
-                        title="Clear conversation"
-                        aria-label="Clear conversation"
-                        className="rounded-lg p-2 text-white/50 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-                      >
-                        <TrashIcon className="h-4 w-4" />
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setIsOpen(false)}
-                      aria-label="Close drawer"
-                      className="rounded-lg p-2 text-white/60 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-                    >
-                      <XMarkIcon className="h-5 w-5" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-1 rounded-xl bg-white/5 p-1 border border-white/10">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("chat")}
-                    className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-all cursor-pointer ${
-                      activeTab === "chat"
-                        ? "bg-blue-600 text-white shadow-sm"
-                        : "text-white/60 hover:text-white"
-                    }`}
-                  >
-                    <ChatBubbleLeftRightIcon className="h-3.5 w-3.5" />
-                    <span>Ask AI</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("actions")}
-                    className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-all cursor-pointer ${
-                      activeTab === "actions"
-                        ? "bg-blue-600 text-white shadow-sm"
-                        : "text-white/60 hover:text-white"
-                    }`}
-                  >
-                    <BoltIcon className="h-3.5 w-3.5" />
-                    <span>Quick Actions</span>
-                  </button>
-                </div>
-
-                {activeTab === "chat" && (
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-white/40">
-                      Language
-                    </span>
-                    <div className="flex flex-wrap items-center gap-1">
-                      {LANGUAGE_OPTIONS.map((lang) => {
-                        const isActive = preferredLanguage === lang.id;
-                        return (
-                          <button
-                            key={lang.id}
-                            type="button"
-                            onClick={() => setPreferredLanguage(lang.id)}
-                            aria-pressed={isActive}
-                            className={`rounded-md px-2 py-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
-                              isActive
-                                ? "bg-blue-600/30 text-blue-200 border border-blue-400/40"
-                                : "text-white/50 hover:bg-white/5 hover:text-white border border-transparent"
-                            }`}
-                          >
-                            {lang.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {activeTab === "chat" ? (
-                <ChatTab
-                  ownerName={ownerName}
-                  starterPrompts={starterPrompts}
-                  messages={messages}
-                  input={input}
-                  isStreaming={isStreaming}
-                  isOpen={isOpen}
-                  error={error}
-                  preferredLanguage={preferredLanguage}
-                  onInputChange={setInput}
-                  onSendMessage={(text) => void sendMessage(text)}
-                  onCloseDrawer={() => setIsOpen(false)}
-                />
-              ) : (
-                <QuickActionsTab
-                  projects={projects}
-                  onNavigate={() => setIsOpen(false)}
-                />
-              )}
-            </motion.aside>
-          </div>
-        )}
-      </AnimatePresence>
+      {hasOpenedOrMessages && (
+        <AiDrawerPanel
+          onSendMessage={(text) => void sendMessage(text)}
+          setPreferredLanguage={setPreferredLanguage}
+          preferredLanguage={preferredLanguage}
+          onClose={() => setIsOpen(false)}
+          starterPrompts={starterPrompts}
+          setActiveTab={setActiveTab}
+          isStreaming={isStreaming}
+          ownerName={ownerName}
+          firstName={firstName}
+          activeTab={activeTab}
+          onClear={handleClear}
+          setInput={setInput}
+          projects={projects}
+          messages={messages}
+          isOpen={isOpen}
+          input={input}
+          error={error}
+        />
+      )}
     </>
   );
 }
