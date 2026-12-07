@@ -12,6 +12,8 @@
  * ---------------------------------------------------------------------------------
  */
 
+export declare const internalGroqTypeReferenceTo: unique symbol;
+
 // Source: schema.json
 export type AgentProfile = {
   _id: string;
@@ -29,6 +31,20 @@ export type AgentProfile = {
   }>;
 };
 
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type ProjectsReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "projects";
+};
+
 export type Testimonial = {
   _id: string;
   _type: "testimonial";
@@ -41,32 +57,43 @@ export type Testimonial = {
   email?: string;
   quote?: string;
   avatar?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     _type: "image";
   };
-  projects?: Array<{
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    _key: string;
-    [internalGroqTypeReferenceTo]?: "projects";
-  }>;
-  project?: {
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    [internalGroqTypeReferenceTo]?: "projects";
-  };
+  projects?: Array<
+    {
+      _key: string;
+    } & ProjectsReference
+  >;
+  project?: ProjectsReference;
   approved?: boolean;
   featuredOrder?: number;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
+export type SkillReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "skill";
 };
 
 export type Projects = {
@@ -78,12 +105,7 @@ export type Projects = {
   title?: string;
   slug?: Slug;
   images?: Array<{
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -92,18 +114,22 @@ export type Projects = {
   }>;
   summary?: string;
   seoDescription?: string;
-  technologies?: Array<{
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    _key: string;
-    [internalGroqTypeReferenceTo]?: "skill";
-  }>;
+  technologies?: Array<
+    {
+      _key: string;
+    } & SkillReference
+  >;
   linkToBuild?: string;
   coreTech?: string;
   year?: number;
   platform?: string;
   impactMetrics?: Array<string>;
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
 };
 
 export type Social = {
@@ -125,12 +151,7 @@ export type Experience = {
   companyName?: string;
   jobTitle?: string;
   companyImage?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -139,13 +160,11 @@ export type Experience = {
   dateStarted?: string;
   dateEnded?: string;
   isCurrentlyWorkingHere?: boolean;
-  technologies?: Array<{
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    _key: string;
-    [internalGroqTypeReferenceTo]?: "skill";
-  }>;
+  technologies?: Array<
+    {
+      _key: string;
+    } & SkillReference
+  >;
   points?: Array<string>;
 };
 
@@ -158,17 +177,19 @@ export type Skill = {
   title?: string;
   progress?: number;
   image?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
     _type: "image";
   };
+};
+
+export type SocialReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "social";
 };
 
 export type PageInfo = {
@@ -180,12 +201,7 @@ export type PageInfo = {
   name?: string;
   role?: string;
   heroImage?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -193,12 +209,7 @@ export type PageInfo = {
   };
   backgroundInformation?: string;
   profilePic?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -217,13 +228,11 @@ export type PageInfo = {
   responseTime?: string;
   canonicalUrl?: string;
   bookingUrl?: string;
-  socials?: Array<{
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    _key: string;
-    [internalGroqTypeReferenceTo]?: "social";
-  }>;
+  socials?: Array<
+    {
+      _key: string;
+    } & SocialReference
+  >;
   heroTypewriterWords?: Array<string>;
 };
 
@@ -253,20 +262,16 @@ export type SanityImageDimensions = {
   aspectRatio?: number;
 };
 
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
+export type SanityImageMetadata = {
+  _type: "sanity.imageMetadata";
+  location?: Geopoint;
+  dimensions?: SanityImageDimensions;
+  palette?: SanityImagePalette;
+  lqip?: string;
+  blurHash?: string;
+  thumbHash?: string;
+  hasAlpha?: boolean;
+  isOpaque?: boolean;
 };
 
 export type SanityFileAsset = {
@@ -289,6 +294,13 @@ export type SanityFileAsset = {
   path?: string;
   url?: string;
   source?: SanityAssetSourceData;
+};
+
+export type SanityAssetSourceData = {
+  _type: "sanity.assetSourceData";
+  name?: string;
+  id?: string;
+  url?: string;
 };
 
 export type SanityImageAsset = {
@@ -314,17 +326,6 @@ export type SanityImageAsset = {
   source?: SanityAssetSourceData;
 };
 
-export type SanityImageMetadata = {
-  _type: "sanity.imageMetadata";
-  location?: Geopoint;
-  dimensions?: SanityImageDimensions;
-  palette?: SanityImagePalette;
-  lqip?: string;
-  blurHash?: string;
-  hasAlpha?: boolean;
-  isOpaque?: boolean;
-};
-
 export type Geopoint = {
   _type: "geopoint";
   lat?: number;
@@ -332,25 +333,34 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
-};
+export type AllSanitySchemaTypes =
+  | AgentProfile
+  | SanityImageAssetReference
+  | ProjectsReference
+  | Testimonial
+  | SanityImageCrop
+  | SanityImageHotspot
+  | SkillReference
+  | Projects
+  | Slug
+  | Social
+  | Experience
+  | Skill
+  | SocialReference
+  | PageInfo
+  | SanityImagePaletteSwatch
+  | SanityImagePalette
+  | SanityImageDimensions
+  | SanityImageMetadata
+  | SanityFileAsset
+  | SanityAssetSourceData
+  | SanityImageAsset
+  | Geopoint;
 
-export type SanityAssetSourceData = {
-  _type: "sanity.assetSourceData";
-  name?: string;
-  id?: string;
-  url?: string;
-};
-
-export type AllSanitySchemaTypes = AgentProfile | Testimonial | Projects | Social | Experience | Skill | PageInfo | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageHotspot | SanityImageCrop | SanityFileAsset | SanityImageAsset | SanityImageMetadata | Geopoint | Slug | SanityAssetSourceData;
-export declare const internalGroqTypeReferenceTo: unique symbol;
 // Source: app/lib/pdf/getCaseStudyData.ts
 // Variable: CASE_STUDY_PROJECTS_QUERY
 // Query: *[_type == "projects" && (!defined($slug) || slug.current == $slug)] | order(year desc, _createdAt desc) {    _id,    title,    slug,    summary,    linkToBuild,    coreTech,    year,    platform,    images,    technologies[]->{      _id,      title    }  }
-export type CASE_STUDY_PROJECTS_QUERYResult = Array<{
+export type CASE_STUDY_PROJECTS_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
   slug: Slug | null;
@@ -360,12 +370,7 @@ export type CASE_STUDY_PROJECTS_QUERYResult = Array<{
   year: number | null;
   platform: string | null;
   images: Array<{
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -381,7 +386,7 @@ export type CASE_STUDY_PROJECTS_QUERYResult = Array<{
 // Source: sanity/lib/getAgentProfile.ts
 // Variable: AGENT_PROFILE_QUERY
 // Query: *[_type == "agentProfile"][0]{    _id,    title,    preferencesNotes,    customFaqs[]{      category,      question,      answer    }  }
-export type AGENT_PROFILE_QUERYResult = {
+export type AGENT_PROFILE_QUERY_RESULT = {
   _id: string;
   title: string | null;
   preferencesNotes: string | null;
@@ -395,17 +400,12 @@ export type AGENT_PROFILE_QUERYResult = {
 // Source: sanity/lib/getExperience.ts
 // Variable: EXPERIENCE_QUERY
 // Query: *[_type == "experience"] | order(    isCurrentlyWorkingHere desc,     dateEnded desc,     dateStarted desc  ) {    _id,    jobTitle,    companyName,    companyImage,    dateStarted,    dateEnded,    isCurrentlyWorkingHere,    points,    technologies[]->{      _id,      image,      title,      progress,    }  }
-export type EXPERIENCE_QUERYResult = Array<{
+export type EXPERIENCE_QUERY_RESULT = Array<{
   _id: string;
   jobTitle: string | null;
   companyName: string | null;
   companyImage: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -418,12 +418,7 @@ export type EXPERIENCE_QUERYResult = Array<{
   technologies: Array<{
     _id: string;
     image: {
-      asset?: {
-        _ref: string;
-        _type: "reference";
-        _weak?: boolean;
-        [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-      };
+      asset?: SanityImageAssetReference;
       media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
@@ -446,12 +441,7 @@ export type GetPageInfoResult = {
   name?: string;
   role?: string;
   heroImage?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -459,12 +449,7 @@ export type GetPageInfoResult = {
   };
   backgroundInformation?: string;
   profilePic?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -483,20 +468,18 @@ export type GetPageInfoResult = {
   responseTime?: string;
   canonicalUrl?: string;
   bookingUrl?: string;
-  socials?: Array<{
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    _key: string;
-    [internalGroqTypeReferenceTo]?: "social";
-  }>;
+  socials?: Array<
+    {
+      _key: string;
+    } & SocialReference
+  >;
   heroTypewriterWords?: Array<string>;
 } | null;
 
 // Source: sanity/lib/getProjectBySlug.ts
 // Variable: PROJECT_BY_SLUG_QUERY
 // Query: *[_type == "projects" && slug.current == $slug][0] {    _id,    title,    slug,    summary,    linkToBuild,    seoDescription,    images,    coreTech,    year,    platform,    impactMetrics,    technologies[]->{      _id,      title,      image    }  }
-export type PROJECT_BY_SLUG_QUERYResult = {
+export type PROJECT_BY_SLUG_QUERY_RESULT = {
   _id: string;
   title: string | null;
   slug: Slug | null;
@@ -504,12 +487,7 @@ export type PROJECT_BY_SLUG_QUERYResult = {
   linkToBuild: string | null;
   seoDescription: string | null;
   images: Array<{
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -524,12 +502,7 @@ export type PROJECT_BY_SLUG_QUERYResult = {
     _id: string;
     title: string | null;
     image: {
-      asset?: {
-        _ref: string;
-        _type: "reference";
-        _weak?: boolean;
-        [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-      };
+      asset?: SanityImageAssetReference;
       media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
@@ -541,19 +514,14 @@ export type PROJECT_BY_SLUG_QUERYResult = {
 // Source: sanity/lib/getProjects.ts
 // Variable: PROJECTS_QUERY
 // Query: *[_type == "projects"] {    _id,    title,    slug,    summary,    linkToBuild,    images,    impactMetrics,    technologies[]->{      _id,      title,      image    }  }
-export type PROJECTS_QUERYResult = Array<{
+export type PROJECTS_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
   slug: Slug | null;
   summary: string | null;
   linkToBuild: string | null;
   images: Array<{
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -565,12 +533,7 @@ export type PROJECTS_QUERYResult = Array<{
     _id: string;
     title: string | null;
     image: {
-      asset?: {
-        _ref: string;
-        _type: "reference";
-        _weak?: boolean;
-        [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-      };
+      asset?: SanityImageAssetReference;
       media?: unknown;
       hotspot?: SanityImageHotspot;
       crop?: SanityImageCrop;
@@ -591,12 +554,7 @@ export type GetSkillsResult = Array<{
   title?: string;
   progress?: number;
   image?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -620,19 +578,14 @@ export type GetSocialsResult = Array<{
 // Source: sanity/lib/getTestimonials.ts
 // Variable: TESTIMONIALS_QUERY
 // Query: *[_type == "testimonial" && approved == true] | order(coalesce(featuredOrder, 999) asc, _createdAt desc) {    _id,    name,    role,    company,    quote,    avatar,    project->{      _id,      title,      slug    },    projects[]->{      _id,      title,      slug    }  }
-export type TESTIMONIALS_QUERYResult = Array<{
+export type TESTIMONIALS_QUERY_RESULT = Array<{
   _id: string;
   name: string | null;
   role: string | null;
   company: string | null;
   quote: string | null;
   avatar: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -654,14 +607,14 @@ export type TESTIMONIALS_QUERYResult = Array<{
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    "\n  *[_type == \"projects\" && (!defined($slug) || slug.current == $slug)] | order(year desc, _createdAt desc) {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    coreTech,\n    year,\n    platform,\n    images,\n    technologies[]->{\n      _id,\n      title\n    }\n  }\n": CASE_STUDY_PROJECTS_QUERYResult;
-    "\n  *[_type == \"agentProfile\"][0]{\n    _id,\n    title,\n    preferencesNotes,\n    customFaqs[]{\n      category,\n      question,\n      answer\n    }\n  }\n": AGENT_PROFILE_QUERYResult;
-    "\n  *[_type == \"experience\"] | order(\n    isCurrentlyWorkingHere desc, \n    dateEnded desc, \n    dateStarted desc\n  ) {\n    _id,\n    jobTitle,\n    companyName,\n    companyImage,\n    dateStarted,\n    dateEnded,\n    isCurrentlyWorkingHere,\n    points,\n    technologies[]->{\n      _id,\n      image,\n      title,\n      progress,\n    }\n  }\n": EXPERIENCE_QUERYResult;
-    "*[_type == \"pageInfo\"][0]": GetPageInfoResult;
-    "\n  *[_type == \"projects\" && slug.current == $slug][0] {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    seoDescription,\n    images,\n    coreTech,\n    year,\n    platform,\n    impactMetrics,\n    technologies[]->{\n      _id,\n      title,\n      image\n    }\n  }\n": PROJECT_BY_SLUG_QUERYResult;
-    "\n  *[_type == \"projects\"] {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    images,\n    impactMetrics,\n    technologies[]->{\n      _id,\n      title,\n      image\n    }\n  }\n": PROJECTS_QUERYResult;
-    "*[_type == \"skill\"]": GetSkillsResult;
-    "*[_type == \"social\"]": GetSocialsResult;
-    "\n  *[_type == \"testimonial\" && approved == true] | order(coalesce(featuredOrder, 999) asc, _createdAt desc) {\n    _id,\n    name,\n    role,\n    company,\n    quote,\n    avatar,\n    project->{\n      _id,\n      title,\n      slug\n    },\n    projects[]->{\n      _id,\n      title,\n      slug\n    }\n  }\n": TESTIMONIALS_QUERYResult;
+    '\n  *[_type == "projects" && (!defined($slug) || slug.current == $slug)] | order(year desc, _createdAt desc) {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    coreTech,\n    year,\n    platform,\n    images,\n    technologies[]->{\n      _id,\n      title\n    }\n  }\n': CASE_STUDY_PROJECTS_QUERY_RESULT;
+    '\n  *[_type == "agentProfile"][0]{\n    _id,\n    title,\n    preferencesNotes,\n    customFaqs[]{\n      category,\n      question,\n      answer\n    }\n  }\n': AGENT_PROFILE_QUERY_RESULT;
+    '\n  *[_type == "experience"] | order(\n    isCurrentlyWorkingHere desc, \n    dateEnded desc, \n    dateStarted desc\n  ) {\n    _id,\n    jobTitle,\n    companyName,\n    companyImage,\n    dateStarted,\n    dateEnded,\n    isCurrentlyWorkingHere,\n    points,\n    technologies[]->{\n      _id,\n      image,\n      title,\n      progress,\n    }\n  }\n': EXPERIENCE_QUERY_RESULT;
+    '*[_type == "pageInfo"][0]': GetPageInfoResult;
+    '\n  *[_type == "projects" && slug.current == $slug][0] {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    seoDescription,\n    images,\n    coreTech,\n    year,\n    platform,\n    impactMetrics,\n    technologies[]->{\n      _id,\n      title,\n      image\n    }\n  }\n': PROJECT_BY_SLUG_QUERY_RESULT;
+    '\n  *[_type == "projects"] {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    images,\n    impactMetrics,\n    technologies[]->{\n      _id,\n      title,\n      image\n    }\n  }\n': PROJECTS_QUERY_RESULT;
+    '*[_type == "skill"]': GetSkillsResult;
+    '*[_type == "social"]': GetSocialsResult;
+    '\n  *[_type == "testimonial" && approved == true] | order(coalesce(featuredOrder, 999) asc, _createdAt desc) {\n    _id,\n    name,\n    role,\n    company,\n    quote,\n    avatar,\n    project->{\n      _id,\n      title,\n      slug\n    },\n    projects[]->{\n      _id,\n      title,\n      slug\n    }\n  }\n': TESTIMONIALS_QUERY_RESULT;
   }
 }

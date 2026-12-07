@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircleIcon,
@@ -13,11 +12,12 @@ import {
   dispatchOpenAiDrawer,
   ReviewPrefillPayload,
 } from "@/app/lib/testimonials/reviewBridge";
+import {
+  useTestimonialForm,
+  type ReviewProjectOption,
+} from "@/app/hooks/useTestimonialForm";
 
-export type ReviewProjectOption = {
-  _id: string;
-  title?: string | null;
-};
+export type { ReviewProjectOption };
 
 type ReviewModalProps = {
   isOpen: boolean;
@@ -32,129 +32,29 @@ export function ReviewModal({
   projects,
   prefill,
 }: ReviewModalProps) {
-  const [name, setName] = useState("");
-  const [role, setRole] = useState("");
-  const [company, setCompany] = useState("");
-  const [email, setEmail] = useState("");
-  const [projectIds, setProjectIds] = useState<string[]>([]);
-  const [quote, setQuote] = useState("");
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [website, setWebsite] = useState("");
-  const [fromAi, setFromAi] = useState(false);
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [submittedMessage, setSubmittedMessage] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    if (prefill) {
-      if (prefill.name) setName(prefill.name);
-      if (prefill.role) setRole(prefill.role);
-      if (prefill.company) setCompany(prefill.company);
-      if (prefill.quote) setQuote(prefill.quote);
-      setFromAi(Boolean(prefill.fromAi));
-
-      if (Array.isArray(prefill.projectIds) && prefill.projectIds.length > 0) {
-        setProjectIds(prefill.projectIds);
-      } else if (prefill.projectId) {
-        setProjectIds([prefill.projectId]);
-      } else {
-        const requestedTitles = [
-          ...(Array.isArray(prefill.projectTitles) ? prefill.projectTitles : []),
-          ...(prefill.projectTitle ? [prefill.projectTitle] : []),
-        ]
-          .map((t) => t.toLowerCase().trim())
-          .filter(Boolean);
-
-        if (requestedTitles.length > 0) {
-          const matchedIds = projects
-            .filter((p) => {
-              const title = p.title?.toLowerCase() || "";
-              return requestedTitles.some(
-                (needle) =>
-                  title === needle ||
-                  title.includes(needle) ||
-                  needle.includes(title)
-              );
-            })
-            .map((p) => p._id);
-          if (matchedIds.length > 0) setProjectIds(matchedIds);
-        }
-      }
-    }
-
-    setError(null);
-    setSubmittedMessage(null);
-  }, [isOpen, prefill, projects]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [isOpen, onClose]);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (isSubmitting) return;
-
-    setError(null);
-    setIsSubmitting(true);
-
-    try {
-      const formData = new FormData();
-      formData.append("name", name);
-      formData.append("role", role);
-      formData.append("company", company);
-      formData.append("email", email);
-      for (const id of projectIds) {
-        formData.append("projectIds", id);
-      }
-      formData.append("quote", quote);
-      formData.append("website", website);
-      if (avatarFile) {
-        formData.append("avatar", avatarFile);
-      }
-
-      const response = await fetch("/api/testimonials", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = (await response.json().catch(() => null)) as {
-        success?: boolean;
-        message?: string;
-        error?: string;
-      } | null;
-
-      if (!response.ok || !data?.success) {
-        throw new Error(
-          data?.error || "Could not submit your testimonial. Please try again."
-        );
-      }
-
-      setSubmittedMessage(
-        data.message ||
-          "Thank you! Your testimonial has been sent to Usama for approval."
-      );
-      setName("");
-      setRole("");
-      setCompany("");
-      setEmail("");
-      setProjectIds([]);
-      setQuote("");
-      setAvatarFile(null);
-      setFromAi(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
+  const {
+    name,
+    setName,
+    role,
+    setRole,
+    company,
+    setCompany,
+    email,
+    setEmail,
+    projectIds,
+    setProjectIds,
+    quote,
+    setQuote,
+    avatarFile,
+    setAvatarFile,
+    website,
+    setWebsite,
+    fromAi,
+    isSubmitting,
+    error,
+    submittedMessage,
+    handleSubmit,
+  } = useTestimonialForm(isOpen, onClose, projects, prefill);
 
   function handleAskAiHelp() {
     onClose();
@@ -229,7 +129,7 @@ export function ReviewModal({
                   <div className="flex items-center gap-2 rounded-xl border border-blue-400/30 bg-blue-500/10 px-3.5 py-2.5 text-xs text-blue-200">
                     <SparklesIcon className="h-4 w-4 shrink-0 text-blue-400" />
                     <span>
-                      Drafted with Ask Usama AI feel free to edit anything
+                      Drafted with Ask Usama AI—feel free to edit anything
                       before submitting.
                     </span>
                   </div>
@@ -250,7 +150,6 @@ export function ReviewModal({
                   </button>
                 )}
 
-                {/* Honeypot */}
                 <input
                   type="text"
                   name="website"

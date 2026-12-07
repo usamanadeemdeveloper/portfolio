@@ -2,8 +2,6 @@ import { ImageResponse } from 'next/og'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 
-export const runtime = 'edge'
-
 export const size = {
   width: 32,
   height: 32,
@@ -65,8 +63,8 @@ export default async function Icon() {
           <img
             src={imageUrl}
             alt=""
-            width="32"
-            height="32"
+            width={32}
+            height={32}
             style={{
               objectFit: 'cover',
               borderRadius: '50%',

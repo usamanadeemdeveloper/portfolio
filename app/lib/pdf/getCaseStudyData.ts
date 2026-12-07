@@ -6,6 +6,8 @@ import getPageInfo from "@/sanity/lib/getPageInfo";
 import getExperience from "@/sanity/lib/getExperience";
 import getSkills from "@/sanity/lib/getSkills";
 import getSocials from "@/sanity/lib/getSocials";
+import { sanitizeHttpUrl } from "@/app/lib/urlUtils";
+import { SITE_URL } from "@/app/lib/siteConfig";
 import { CaseStudyData, CaseStudyProject } from "./types";
 
 const CASE_STUDY_PROJECTS_QUERY = defineQuery(`
@@ -25,19 +27,6 @@ const CASE_STUDY_PROJECTS_QUERY = defineQuery(`
     }
   }
 `);
-
-function sanitizeHttpUrl(raw?: string | null): string | null {
-  if (!raw) return null;
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-      return parsed.toString();
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
 
 export function toSafeSlug(value: string): string {
   return (
@@ -83,8 +72,7 @@ export async function getCaseStudyData(
   }
 
   const siteUrl =
-    sanitizeHttpUrl(pageInfo?.canonicalUrl)?.replace(/\/$/, "") ||
-    "https://usamanadeem.vercel.app";
+    sanitizeHttpUrl(pageInfo?.canonicalUrl)?.replace(/\/$/, "") || SITE_URL;
 
   const projects: CaseStudyProject[] = await Promise.all(
     rawProjects.map(async (project) => {
@@ -104,17 +92,22 @@ export async function getCaseStudyData(
 
       return {
         _id: project._id,
-        title: project.title || "Untitled Project",
+        title: project.title ? String(project.title) : "Untitled Project",
         slug,
-        summary: project.summary || "",
+        summary: project.summary ? String(project.summary) : "",
         linkToBuild: safeLink,
-        coreTech: project.coreTech,
-        year: project.year,
-        platform: project.platform,
+        coreTech: project.coreTech ? String(project.coreTech) : undefined,
+        year:
+          typeof project.year === "number"
+            ? project.year
+            : project.year
+              ? Number(project.year)
+              : null,
+        platform: project.platform ? String(project.platform) : undefined,
         imageUrls,
-        technologies: (project.technologies ?? [])
-          .map((t) => t?.title)
-          .filter((t): t is string => Boolean(t)),
+        technologies: (project.technologies ?? []).flatMap((t) =>
+          t?.title ? [String(t.title)] : []
+        ),
         qrDataUrl,
         qrTargetUrl,
       };
@@ -139,20 +132,19 @@ export async function getCaseStudyData(
     responseTime: pageInfo?.responseTime,
     siteUrl,
     portfolioQrDataUrl,
-    skills: (skills ?? [])
-      .map((s) => s.title)
-      .filter((t): t is string => Boolean(t)),
+    skills: (skills ?? []).flatMap((s) => (s.title ? [String(s.title)] : [])),
     experiences: (experiences ?? []).map((exp) => ({
       _id: exp._id,
-      jobTitle: exp.jobTitle || "",
-      companyName: exp.companyName || "",
-      dateStarted: exp.dateStarted,
-      dateEnded: exp.dateEnded,
+      jobTitle: exp.jobTitle ? String(exp.jobTitle) : "",
+      companyName: exp.companyName ? String(exp.companyName) : "",
+      dateStarted: exp.dateStarted ? String(exp.dateStarted) : undefined,
+      dateEnded: exp.dateEnded ? String(exp.dateEnded) : undefined,
       isCurrentlyWorkingHere: exp.isCurrentlyWorkingHere,
     })),
-    socials: (socials ?? [])
-      .filter((s) => Boolean(s.title && sanitizeHttpUrl(s.url)))
-      .map((s) => ({ title: s.title!, url: sanitizeHttpUrl(s.url)! })),
+    socials: (socials ?? []).flatMap((s) => {
+      const safeUrl = sanitizeHttpUrl(s.url);
+      return s.title && safeUrl ? [{ title: String(s.title), url: safeUrl }] : [];
+    }),
     projects,
   };
 }

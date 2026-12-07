@@ -1,12 +1,13 @@
-import { MetadataRoute } from 'next'
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "./lib/siteConfig";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
-      userAgent: '*',
-      allow: '/',
-      disallow: '/studio/', // Protect Sanity Studio from indexing
+      userAgent: "*",
+      allow: "/",
+      disallow: ["/studio/", "/api/"],
     },
-    sitemap: 'https://usamanadeem.vercel.app/sitemap.xml',
-  }
+    sitemap: `${SITE_URL}/sitemap.xml`,
+  };
 }

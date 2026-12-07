@@ -5,11 +5,11 @@ import Image from "next/image";
 import { urlFor } from "@/sanity/lib/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { XMarkIcon } from "@heroicons/react/24/outline";
-import { PROJECT_BY_SLUG_QUERYResult } from "@/sanity.types";
+import { PROJECT_BY_SLUG_QUERY_RESULT } from "@/sanity.types";
 import ProjectNav from "@/app/components/ProjectNav";
 
 type Props = {
-  project: NonNullable<PROJECT_BY_SLUG_QUERYResult>;
+  project: NonNullable<PROJECT_BY_SLUG_QUERY_RESULT>;
 };
 
 export default function GalleryCard({ project }: Props) {
@@ -65,7 +65,7 @@ export default function GalleryCard({ project }: Props) {
         <div className="bg-white/[0.02] border border-white/5 rounded-3xl p-6">
           <div className="grid grid-cols-1 gap-4">
             {displayedImages.map((img, index) => {
-              const imageUrl = urlFor(img).url();
+              const imageUrl = urlFor(img).width(1000).auto("format").url();
               const isLast = index === 3 && remainingCount > 0;
 
               return (
@@ -79,6 +79,7 @@ export default function GalleryCard({ project }: Props) {
                     src={imageUrl}
                     alt={`${project.title} gallery ${index + 1}`}
                     fill
+                    sizes="(max-width: 768px) 100vw, 400px"
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
 
@@ -110,6 +111,8 @@ export default function GalleryCard({ project }: Props) {
           >
             {/* Close Button */}
             <button
+              type="button"
+              aria-label="Close gallery modal"
               className="absolute top-6 right-6 p-3 rounded-full bg-white/5 border border-white/10 text-white/50 hover:text-white hover:bg-white/10 transition-all z-[110] cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();
@@ -147,11 +150,12 @@ export default function GalleryCard({ project }: Props) {
                 onClick={(e) => e.stopPropagation()}
               >
                 <Image
-                  src={urlFor(project.images[activeImageIndex]).url()}
+                  src={urlFor(project.images[activeImageIndex]).width(1600).auto("format").url()}
                   alt={`Zoomed image ${activeImageIndex + 1}`}
                   fill
+                  sizes="90vw"
                   className="object-contain"
-                  priority
+                  loading="eager"
                 />
               </motion.div>
 

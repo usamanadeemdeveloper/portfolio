@@ -1,138 +1,34 @@
 "use client";
 
-import { PROJECTS_QUERYResult } from "@/sanity.types";
+import { PROJECTS_QUERY_RESULT } from "@/sanity.types";
 import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useProjectCarousel } from "@/app/hooks/useProjectCarousel";
 import ProjectCard from "./ProjectCard";
 import ProjectFilterBar from "./ProjectFilterBar";
 import ProjectNav from "./ProjectNav";
-import { useTechFilter } from "./TechFilterContext";
 
 type ProjectsProps = {
-  projects: PROJECTS_QUERYResult;
+  projects: PROJECTS_QUERY_RESULT;
 };
 
 function Projects({ projects }: ProjectsProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [cardsPerView, setCardsPerView] = useState(1);
-  const [progressKey, setProgressKey] = useState(0);
-  const { selectedTech, setSelectedTech } = useTechFilter();
-
-  const techOptions = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const project of projects) {
-      const seen = new Set<string>();
-      for (const tech of project.technologies ?? []) {
-        const title = tech?.title?.trim();
-        if (title && !seen.has(title)) {
-          seen.add(title);
-          counts.set(title, (counts.get(title) ?? 0) + 1);
-        }
-      }
-    }
-    return Array.from(counts.entries())
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
-      .slice(0, 10);
-  }, [projects]);
-
-  const filteredProjects = useMemo(() => {
-    if (!selectedTech) return projects;
-    const needle = selectedTech.toLowerCase();
-    return projects.filter((project) =>
-      project.technologies?.some(
-        (tech) => tech?.title?.trim().toLowerCase() === needle
-      )
-    );
-  }, [projects, selectedTech]);
-
-  const handleSelectTech = useCallback(
-    (tech: string | null) => {
-      setSelectedTech(tech);
-      setCurrentIndex(0);
-      setProgressKey((k) => k + 1);
-      scrollRef.current?.scrollTo({ left: 0, behavior: "smooth" });
-    },
-    [setSelectedTech]
-  );
-
-  // Detect screen size and handle alignment
-  useEffect(() => {
-    const update = () => setCardsPerView(window.innerWidth >= 1024 ? 2 : 1);
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
-
-  const scrollToProject = useCallback(
-    (index: number) => {
-      if (!scrollRef.current) return;
-      const container = scrollRef.current;
-      const cardWidth = container.offsetWidth / cardsPerView;
-      container.scrollTo({
-        left: cardWidth * index,
-        behavior: "smooth",
-      });
-      setCurrentIndex(index);
-      setProgressKey((k) => k + 1);
-    },
-    [cardsPerView]
-  );
-
-  const handleScroll = useCallback(() => {
-    if (!scrollRef.current) return;
-    const container = scrollRef.current;
-    const cardWidth = container.offsetWidth / cardsPerView;
-    if (!cardWidth) return;
-    const scrollPos = container.scrollLeft;
-    const newIndex = Math.round(scrollPos / cardWidth);
-    if (
-      newIndex !== currentIndex &&
-      newIndex >= 0 &&
-      newIndex < filteredProjects.length
-    ) {
-      setCurrentIndex(newIndex);
-    }
-  }, [currentIndex, cardsPerView, filteredProjects.length]);
-
-  const canScroll = filteredProjects.length > cardsPerView;
-
-  // Auto-scroll logic
-  useEffect(() => {
-    if (isPaused || !canScroll) return;
-    const interval = setInterval(() => {
-      const maxScrollableIndex = filteredProjects.length - cardsPerView;
-      const nextIndex =
-        currentIndex >= maxScrollableIndex ? 0 : currentIndex + 1;
-      scrollToProject(nextIndex);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, [
+  const {
+    scrollRef,
     currentIndex,
-    filteredProjects.length,
-    cardsPerView,
     isPaused,
+    setIsPaused,
+    cardsPerView,
+    progressKey,
+    selectedTech,
+    techOptions,
+    filteredProjects,
     canScroll,
+    handleSelectTech,
     scrollToProject,
-  ]);
-
-  const handleNext = useCallback(() => {
-    const maxScrollableIndex = Math.max(
-      0,
-      filteredProjects.length - cardsPerView
-    );
-    scrollToProject(currentIndex >= maxScrollableIndex ? 0 : currentIndex + 1);
-  }, [currentIndex, filteredProjects.length, cardsPerView, scrollToProject]);
-
-  const handlePrev = useCallback(() => {
-    const maxScrollableIndex = Math.max(
-      0,
-      filteredProjects.length - cardsPerView
-    );
-    scrollToProject(currentIndex <= 0 ? maxScrollableIndex : currentIndex - 1);
-  }, [currentIndex, filteredProjects.length, cardsPerView, scrollToProject]);
+    handleScroll,
+    handleNext,
+    handlePrev,
+  } = useProjectCarousel(projects);
 
   return (
     <motion.section
@@ -142,7 +38,6 @@ function Projects({ projects }: ProjectsProps) {
       viewport={{ once: true }}
       className="relative flex flex-col items-center justify-center w-full min-h-screen overflow-hidden py-32"
     >
-      {/* Background Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full -z-10">
         <div className="absolute top-1/2 right-1/4 w-[600px] h-[600px] bg-blue-500/[0.03] rounded-full blur-[120px]" />
       </div>
@@ -193,7 +88,6 @@ function Projects({ projects }: ProjectsProps) {
             </button>
           </div>
         ) : (
-          /* Pause only on carousel hover, not entire section */
           <div
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
@@ -216,7 +110,6 @@ function Projects({ projects }: ProjectsProps) {
         )}
       </div>
 
-      {/* Pagination dots + progress */}
       {canScroll && (
         <div className="flex flex-col items-center gap-4 mt-12 z-20">
           <div className="flex justify-center gap-3">
@@ -252,7 +145,6 @@ function Projects({ projects }: ProjectsProps) {
               ))}
           </div>
 
-          {/* Fixed height container to prevent layout shift */}
           <div className="h-6 flex items-center justify-center">
             <AnimatePresence mode="wait">
               {!isPaused ? (

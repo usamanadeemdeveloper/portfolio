@@ -1,13 +1,13 @@
 "use client";
 
-import { EXPERIENCE_QUERYResult } from "@/sanity.types";
+import { EXPERIENCE_QUERY_RESULT } from "@/sanity.types";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import { motion } from "framer-motion";
 import ExperienceCard from "./ExperienceCard";
 import { useTechFilter } from "./TechFilterContext";
 
 type Props = {
-  experiences: EXPERIENCE_QUERYResult;
+  experiences: EXPERIENCE_QUERY_RESULT;
 };
 
 function WorkExperience({ experiences }: Props) {

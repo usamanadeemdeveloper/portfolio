@@ -1,6 +1,6 @@
 "use client";
 
-import { EXPERIENCE_QUERYResult } from "@/sanity.types";
+import { EXPERIENCE_QUERY_RESULT } from "@/sanity.types";
 import { urlFor } from "@/sanity/lib/image";
 import { ChevronDownIcon, ChevronUpIcon } from "@sanity/icons";
 import { AnimatePresence, motion } from "framer-motion";
@@ -9,7 +9,7 @@ import { useState } from "react";
 import { useTechFilter } from "./TechFilterContext";
 
 type ExperienceCardProps = {
-  experience: EXPERIENCE_QUERYResult[number];
+  experience: EXPERIENCE_QUERY_RESULT[number];
 };
 
 function ExperienceCard({ experience }: ExperienceCardProps) {
@@ -59,9 +59,10 @@ function ExperienceCard({ experience }: ExperienceCardProps) {
                 transition={{ duration: 0.3 }}
               >
                 <Image
-                  src={urlFor(experience.companyImage).url()}
+                  src={urlFor(experience.companyImage).width(200).auto("format").url()}
                   alt={experience.companyName || "Company logo"}
                   fill
+                  sizes="(max-width: 640px) 64px, 80px"
                   className="object-contain p-2 grayscale-0 md:grayscale md:group-hover:grayscale-0 transition-all duration-700"
                 />
               </motion.div>
@@ -132,9 +133,10 @@ function ExperienceCard({ experience }: ExperienceCardProps) {
                 {tech.image && (
                   <div className="relative w-3.5 h-3.5 sm:w-4 sm:h-4">
                     <Image
-                      src={urlFor(tech.image).url()}
-                      alt={tech.title || ""}
+                      src={urlFor(tech.image).width(64).auto("format").url()}
+                      alt=""
                       fill
+                      sizes="16px"
                       className="object-contain"
                     />
                   </div>

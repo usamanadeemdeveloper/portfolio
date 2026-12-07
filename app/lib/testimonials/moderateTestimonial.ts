@@ -52,7 +52,7 @@ export async function moderateTestimonial(
 
   if (payload.action === "approve") {
     await writeClient.patch(payload.id).set({ approved: true }).commit();
-    revalidateTag("testimonial");
+    revalidateTag("testimonial", "max");
 
     return {
       status: 200,
@@ -63,7 +63,7 @@ export async function moderateTestimonial(
   }
 
   await writeClient.delete(payload.id);
-  revalidateTag("testimonial");
+  revalidateTag("testimonial", "max");
 
   return {
     status: 200,

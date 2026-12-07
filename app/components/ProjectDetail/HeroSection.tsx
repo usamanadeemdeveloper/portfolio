@@ -1,12 +1,12 @@
 "use client";
 
-import { PROJECT_BY_SLUG_QUERYResult } from "@/sanity.types";
+import { PROJECT_BY_SLUG_QUERY_RESULT } from "@/sanity.types";
 import { urlFor } from "@/sanity/lib/image";
 import { motion } from "framer-motion";
 import Image from "next/image";
 
 type Props = {
-  project: NonNullable<PROJECT_BY_SLUG_QUERYResult>;
+  project: NonNullable<PROJECT_BY_SLUG_QUERY_RESULT>;
 };
 
 export default function HeroSection({ project }: Props) {
@@ -76,9 +76,10 @@ export default function HeroSection({ project }: Props) {
                     className="relative w-4 h-4"
                   >
                     <Image
-                      src={urlFor(tech.image).url()}
-                      alt={tech.title || "Technology"}
+                      src={urlFor(tech.image).width(64).auto("format").url()}
+                      alt=""
                       fill
+                      sizes="16px"
                       className="object-contain"
                     />
                   </motion.div>

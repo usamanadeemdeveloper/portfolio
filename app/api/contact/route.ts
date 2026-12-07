@@ -4,14 +4,13 @@ import {
   submitContact,
   type SubmitContactInput,
 } from "@/app/lib/contact/submitContact";
+import { getClientIp } from "@/app/lib/requestIp";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
   try {
-    const clientIp =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
+    const clientIp = getClientIp(request);
     if (isRateLimited(`contact:${clientIp}`)) {
       return NextResponse.json(
         { error: "Too many messages. Please wait a few minutes and try again." },

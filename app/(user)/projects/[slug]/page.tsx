@@ -5,6 +5,7 @@ import Header from "@/app/components/Header";
 import getProjectBySlug from "@/sanity/lib/getProjectBySlug";
 import getSocials from "@/sanity/lib/getSocials";
 import { urlFor } from "@/sanity/lib/image";
+import { DEFAULT_SITE_NAME } from "@/app/lib/siteConfig";
 import {
   BackToProjects,
   HeroSection,
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: project.seoDescription || "No description available",
       type: "article",
       url: `/projects/${slug}`,
-      siteName: "Usama Nadeem Portfolio",
+      siteName: `${DEFAULT_SITE_NAME} Portfolio`,
       images: project.images?.[0]
         ? [
             {

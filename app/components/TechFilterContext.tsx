@@ -23,11 +23,18 @@ export function TechFilterProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const initial = params.get("tech")?.trim();
+    let active = true;
+    const initial = new URLSearchParams(window.location.search)
+      .get("tech")
+      ?.trim();
     if (initial) {
-      setSelectedTechState(initial);
+      queueMicrotask(() => {
+        if (active) setSelectedTechState(initial);
+      });
     }
+    return () => {
+      active = false;
+    };
   }, []);
 
   const setSelectedTech = useCallback((tech: string | null) => {

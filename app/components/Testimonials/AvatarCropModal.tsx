@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowPathIcon,
@@ -23,7 +23,10 @@ export function AvatarCropModal({
   onCancel,
   onConfirm,
 }: AvatarCropModalProps) {
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const imageUrl = useMemo(
+    () => (file ? URL.createObjectURL(file) : null),
+    [file]
+  );
   const [naturalSize, setNaturalSize] = useState<{
     width: number;
     height: number;
@@ -43,30 +46,25 @@ export function AvatarCropModal({
   const imgRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
-    if (!file) {
-      setImageUrl(null);
-      setNaturalSize(null);
-      return;
-    }
-
-    const url = URL.createObjectURL(file);
-    setImageUrl(url);
-    setZoom(1);
-    setRotation(0);
-    setOffset({ x: 0, y: 0 });
-
+    if (!imageUrl) return;
+    let active = true;
     const img = new Image();
     img.onload = () => {
+      if (!active) return;
       imgRef.current = img;
       setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
+      setZoom(1);
+      setRotation(0);
+      setOffset({ x: 0, y: 0 });
     };
-    img.src = url;
+    img.src = imageUrl;
 
     return () => {
-      URL.revokeObjectURL(url);
+      active = false;
+      URL.revokeObjectURL(imageUrl);
       imgRef.current = null;
     };
-  }, [file]);
+  }, [imageUrl]);
 
   useEffect(() => {
     if (!file) return;
