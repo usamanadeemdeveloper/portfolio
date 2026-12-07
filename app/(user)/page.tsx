@@ -49,7 +49,16 @@ export default async function Home() {
         id="projects"
         className="snap-start min-h-screen flex items-center"
       >
-        <Projects projects={projects} />
+        <Projects
+          projects={(projects ?? []).map((p) => ({
+            ...p,
+            summary: p.summary ? p.summary.slice(0, 280) : p.summary,
+            images: p.images ? p.images.slice(0, 1) : p.images,
+            impactMetrics: p.impactMetrics
+              ? p.impactMetrics.slice(0, 2)
+              : p.impactMetrics,
+          }))}
+        />
       </section>
 
       <section
