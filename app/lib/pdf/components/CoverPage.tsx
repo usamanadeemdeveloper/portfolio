@@ -15,7 +15,7 @@ function formatDateRange(exp: CaseStudyData["experiences"][number]): string {
   const start = format(exp.dateStarted);
   const end = exp.isCurrentlyWorkingHere ? "Present" : format(exp.dateEnded);
   if (!start && !end) return "";
-  return `${start}${start && end ? " – " : ""}${end}`;
+  return `${start}${start && end ? " - " : ""}${end}`;
 }
 
 export function CoverPage({ data }: { data: CaseStudyData }) {

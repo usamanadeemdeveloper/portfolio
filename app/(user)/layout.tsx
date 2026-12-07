@@ -4,6 +4,7 @@ import getPageInfo from "@/sanity/lib/getPageInfo";
 import { urlFor } from "@/sanity/lib/image";
 import getProjects from "@/sanity/lib/getProjects";
 import AiAssistantDrawer from "@/app/components/AiAssistantDrawer";
+import { TechFilterProvider } from "@/app/components/TechFilterContext";
 
 export async function generateMetadata(): Promise<Metadata> {
   const pageInfo = await getPageInfo();
@@ -65,13 +66,13 @@ export default async function RootLayout({
     }));
 
   return (
-    <>
+    <TechFilterProvider>
       <main className="flex-1">{children}</main>
       <AiAssistantDrawer
         ownerName={pageInfo?.name || "Usama Nadeem"}
         projects={projectShortcuts}
       />
       <SanityLive />
-    </>
+    </TechFilterProvider>
   );
 }

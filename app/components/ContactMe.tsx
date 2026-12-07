@@ -1,15 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GetPageInfoResult } from "@/sanity.types";
 import { EnvelopeIcon, MapPinIcon, PhoneIcon } from "@heroicons/react/16/solid";
 import {
   ArrowUpRightIcon,
   CalendarDaysIcon,
   CheckCircleIcon,
+  SparklesIcon,
 } from "@heroicons/react/24/outline";
 import { motion } from "framer-motion";
 import { SubmitHandler, useForm } from "react-hook-form";
+import {
+  consumeStoredContactPrefill,
+  OPEN_CONTACT_PREFILL_EVENT,
+  type ContactPrefillPayload,
+} from "@/app/lib/ai/agentBridge";
 
 type Inputs = {
   name: string;
@@ -24,10 +30,35 @@ type ContactMeProps = {
 };
 
 function ContactMe({ pageInfo }: ContactMeProps) {
-  const { register, handleSubmit, reset } = useForm<Inputs>();
+  const { register, handleSubmit, reset, setValue } = useForm<Inputs>();
   const [isSending, setIsSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [sentMessage, setSentMessage] = useState<string | null>(null);
+  const [prefilledByAi, setPrefilledByAi] = useState(false);
+
+  useEffect(() => {
+    const applyPrefill = (payload: ContactPrefillPayload) => {
+      if (payload.name) setValue("name", payload.name);
+      if (payload.email) setValue("email", payload.email);
+      if (payload.subject) setValue("subject", payload.subject);
+      if (payload.message) setValue("message", payload.message);
+      setPrefilledByAi(true);
+      setSentMessage(null);
+      setSendError(null);
+    };
+
+    const stored = consumeStoredContactPrefill();
+    if (stored) applyPrefill(stored);
+
+    const handlePrefillEvent = (e: Event) => {
+      const custom = e as CustomEvent<ContactPrefillPayload | undefined>;
+      if (custom.detail) applyPrefill(custom.detail);
+    };
+
+    window.addEventListener(OPEN_CONTACT_PREFILL_EVENT, handlePrefillEvent);
+    return () =>
+      window.removeEventListener(OPEN_CONTACT_PREFILL_EVENT, handlePrefillEvent);
+  }, [setValue]);
 
   const onSubmit: SubmitHandler<Inputs> = async (formData) => {
     if (isSending) return;
@@ -215,6 +246,15 @@ function ContactMe({ pageInfo }: ContactMeProps) {
               onSubmit={handleSubmit(onSubmit)}
               className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8 relative z-10"
             >
+              {prefilledByAi && (
+                <div className="md:col-span-2 flex items-center gap-2 rounded-xl border border-blue-400/30 bg-blue-500/10 px-4 py-2.5 text-xs text-blue-200">
+                  <SparklesIcon className="h-4 w-4 shrink-0 text-blue-400" />
+                  <span>
+                    Drafted with Ask Usama AI — feel free to review or edit
+                    before dispatching.
+                  </span>
+                </div>
+              )}
               {/* Honeypot */}
               <input
                 type="text"

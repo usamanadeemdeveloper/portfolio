@@ -11,7 +11,12 @@ import {
 } from "@heroicons/react/24/outline";
 import { ChatTab } from "./ChatTab";
 import { QuickActionsTab } from "./QuickActionsTab";
-import { AiAssistantDrawerProps, ChatMessage } from "./types";
+import {
+  AiAssistantDrawerProps,
+  ChatMessage,
+  LANGUAGE_OPTIONS,
+  type PreferredLanguage,
+} from "./types";
 import { OPEN_AI_DRAWER_EVENT } from "@/app/lib/testimonials/reviewBridge";
 import {
   trackAiDrawerOpened,
@@ -35,12 +40,12 @@ export default function AiAssistantDrawer({
         text: "What are his strongest Next.js & full-stack projects?",
       },
       {
-        id: "availability",
-        text: "Is he currently available for work or consulting?",
+        id: "jd_fit",
+        text: "I have a job description or project brief — check fit",
       },
       {
-        id: "contact",
-        text: "How can I contact him or view his case studies?",
+        id: "availability",
+        text: "Is he currently available for work or consulting?",
       },
       {
         id: "testimonial",
@@ -56,6 +61,8 @@ export default function AiAssistantDrawer({
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [preferredLanguage, setPreferredLanguage] =
+    useState<PreferredLanguage>("auto");
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const sendMessageRef = useRef<(text: string) => void>(() => {});
@@ -118,7 +125,7 @@ export default function AiAssistantDrawer({
     abortControllerRef.current = controller;
 
     setError(null);
-    const nextMessages: MessageListItem[] = [
+    const nextMessages: ChatMessage[] = [
       ...messages,
       { role: "user", content: trimmed },
     ];
@@ -130,7 +137,10 @@ export default function AiAssistantDrawer({
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages }),
+        body: JSON.stringify({
+          messages: nextMessages,
+          preferredLanguage,
+        }),
         signal: controller.signal,
       });
 
@@ -298,7 +308,7 @@ export default function AiAssistantDrawer({
                         </span>
                       </div>
                       <p className="text-[11px] text-white/50">
-                        Grounded in {ownerName}&apos;s Sanity portfolio
+                        Voice + Multilingual · Grounded in Sanity
                       </p>
                     </div>
                   </div>
@@ -353,6 +363,35 @@ export default function AiAssistantDrawer({
                     <span>Quick Actions</span>
                   </button>
                 </div>
+
+                {/* Language Selector Pills */}
+                {activeTab === "chat" && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-white/40">
+                      Language
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1">
+                      {LANGUAGE_OPTIONS.map((lang) => {
+                        const isActive = preferredLanguage === lang.id;
+                        return (
+                          <button
+                            key={lang.id}
+                            type="button"
+                            onClick={() => setPreferredLanguage(lang.id)}
+                            aria-pressed={isActive}
+                            className={`rounded-md px-2 py-0.5 text-[10px] font-semibold transition-colors cursor-pointer ${
+                              isActive
+                                ? "bg-blue-600/30 text-blue-200 border border-blue-400/40"
+                                : "text-white/50 hover:bg-white/5 hover:text-white border border-transparent"
+                            }`}
+                          >
+                            {lang.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {activeTab === "chat" ? (
@@ -364,6 +403,7 @@ export default function AiAssistantDrawer({
                   isStreaming={isStreaming}
                   isOpen={isOpen}
                   error={error}
+                  preferredLanguage={preferredLanguage}
                   onInputChange={setInput}
                   onSendMessage={(text) => void sendMessage(text)}
                   onCloseDrawer={() => setIsOpen(false)}
@@ -381,5 +421,3 @@ export default function AiAssistantDrawer({
     </>
   );
 }
-
-type MessageListItem = ChatMessage;
