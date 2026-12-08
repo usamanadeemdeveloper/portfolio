@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from "react";
 import type { ReviewPrefillPayload } from "@/app/lib/testimonials/reviewBridge";
+import { isReservedOwnerEmail } from "@/app/lib/contact/reservedEmails";
+import {
+  identifyVisitor,
+  trackTestimonialSubmitted,
+} from "@/app/lib/analytics";
 
 export type ReviewProjectOption = {
   _id: string;
@@ -109,6 +114,20 @@ export function useTestimonialForm(
           data?.error || "Could not submit your testimonial. Please try again."
         );
       }
+
+      if (email.trim() && !isReservedOwnerEmail(email)) {
+        identifyVisitor({
+          email,
+          name,
+          role,
+          company,
+          source: "testimonial_form",
+        });
+      }
+      trackTestimonialSubmitted({
+        projectCount: projectIds.length,
+        fromAi,
+      });
 
       setSubmittedMessage(
         data.message ||

@@ -8,6 +8,10 @@ import {
   type ContactPrefillPayload,
 } from "@/app/lib/ai/agentBridge";
 import { isReservedOwnerEmail } from "@/app/lib/contact/reservedEmails";
+import {
+  identifyVisitor,
+  trackContactFormSubmitted,
+} from "@/app/lib/analytics";
 
 export type ContactFormInputs = {
   name: string;
@@ -87,6 +91,13 @@ export function useContactForm(ownerEmail?: string | null) {
           data?.error || "Could not send your message. Please try again."
         );
       }
+
+      identifyVisitor({
+        email: formData.email,
+        name: formData.name,
+        source: "contact_form",
+      });
+      trackContactFormSubmitted({ prefilledByAi });
 
       setSentMessage(
         data.message || "Message dispatched! Usama will get back to you soon."
