@@ -44,7 +44,15 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
     const params = new URLSearchParams(window.location.search);
     const referral = getReferralProfile(params.get("ref"));
 
+    const events = ["pointerdown", "keydown", "scroll"] as const;
     let initialized = false;
+
+    const cleanupListeners = () => {
+      for (const evt of events) {
+        window.removeEventListener(evt, initAnalytics);
+      }
+    };
+
     const initAnalytics = () => {
       if (initialized) return;
       initialized = true;
@@ -76,22 +84,15 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
     };
 
     if (referral) {
-      const refTimer = window.setTimeout(initAnalytics, 300);
+      const refTimer = window.setTimeout(initAnalytics, 100);
       return () => window.clearTimeout(refTimer);
     }
-
-    const events = ["pointerdown", "keydown", "scroll"] as const;
-    const cleanupListeners = () => {
-      for (const evt of events) {
-        window.removeEventListener(evt, initAnalytics);
-      }
-    };
 
     for (const evt of events) {
       window.addEventListener(evt, initAnalytics, { once: true, passive: true });
     }
 
-    const timer = window.setTimeout(initAnalytics, 7500);
+    const timer = window.setTimeout(initAnalytics, 1500);
     return () => {
       window.clearTimeout(timer);
       cleanupListeners();

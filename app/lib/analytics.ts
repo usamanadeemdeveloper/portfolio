@@ -10,15 +10,26 @@ function isPostHogEnabled(): boolean {
   );
 }
 
-function captureEvent(event: string, properties?: Record<string, unknown>) {
+function withLoadedPostHog(
+  fn: (posthog: typeof import("posthog-js").default) => void,
+  retriesLeft = 5
+) {
   if (!isPostHogEnabled()) return;
   void import("posthog-js")
     .then(({ default: posthog }) => {
       if (posthog.__loaded) {
-        posthog.capture(event, properties);
+        fn(posthog);
+      } else if (retriesLeft > 0) {
+        window.setTimeout(() => withLoadedPostHog(fn, retriesLeft - 1), 350);
       }
     })
     .catch(() => {});
+}
+
+function captureEvent(event: string, properties?: Record<string, unknown>) {
+  withLoadedPostHog((posthog) => {
+    posthog.capture(event, properties);
+  });
 }
 
 export type PostHogClientLike = Pick<
@@ -54,7 +65,6 @@ export function identifyVisitor(params: {
   company?: string | null;
   source: "contact_form" | "testimonial_form";
 }) {
-  if (!isPostHogEnabled()) return;
   const email = params.email?.trim().toLowerCase();
   if (!email || !email.includes("@")) return;
 
@@ -63,17 +73,14 @@ export function identifyVisitor(params: {
   if (params.role?.trim()) setProps.role = params.role.trim();
   if (params.company?.trim()) setProps.company = params.company.trim();
 
-  void import("posthog-js")
-    .then(({ default: posthog }) => {
-      if (!posthog.__loaded) return;
-      const currentId = posthog.get_distinct_id();
-      const targetId = currentId?.startsWith("invite:") ? currentId : email;
+  withLoadedPostHog((posthog) => {
+    const currentId = posthog.get_distinct_id();
+    const targetId = currentId?.startsWith("invite:") ? currentId : email;
 
-      posthog.identify(targetId, setProps, {
-        first_identified_source: params.source,
-      });
-    })
-    .catch(() => {});
+    posthog.identify(targetId, setProps, {
+      first_identified_source: params.source,
+    });
+  });
 }
 
 export function trackCaseStudyPdfDownloaded(params: {
