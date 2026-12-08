@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReferralProfile } from "./referrals";
+
 function isPostHogEnabled(): boolean {
   return (
     typeof window !== "undefined" &&
@@ -19,6 +21,32 @@ function captureEvent(event: string, properties?: Record<string, unknown>) {
     .catch(() => {});
 }
 
+export type PostHogClientLike = Pick<
+  typeof import("posthog-js").default,
+  "identify" | "capture"
+>;
+
+export function applyReferralIdentity(
+  posthog: PostHogClientLike,
+  slug: string,
+  profile: ReferralProfile
+) {
+  const distinctId = `invite:${slug}`;
+  const setOnceProps = {
+    name: profile.name,
+    company: profile.company || "Unknown",
+    role: profile.role || "Unknown",
+    email: "Unknown",
+    first_identified_source: "referral_link",
+  };
+
+  posthog.identify(distinctId, { invite_ref: slug }, setOnceProps);
+  posthog.capture("referral_link_opened", {
+    ref: slug,
+    name: profile.name,
+  });
+}
+
 export function identifyVisitor(params: {
   email?: string | null;
   name?: string | null;
@@ -27,21 +55,23 @@ export function identifyVisitor(params: {
   source: "contact_form" | "testimonial_form";
 }) {
   if (!isPostHogEnabled()) return;
-  const distinctId = params.email?.trim().toLowerCase();
-  if (!distinctId || !distinctId.includes("@")) return;
+  const email = params.email?.trim().toLowerCase();
+  if (!email || !email.includes("@")) return;
 
-  const setProps: Record<string, string> = { email: distinctId };
+  const setProps: Record<string, string> = { email };
   if (params.name?.trim()) setProps.name = params.name.trim();
   if (params.role?.trim()) setProps.role = params.role.trim();
   if (params.company?.trim()) setProps.company = params.company.trim();
 
   void import("posthog-js")
     .then(({ default: posthog }) => {
-      if (posthog.__loaded) {
-        posthog.identify(distinctId, setProps, {
-          first_identified_source: params.source,
-        });
-      }
+      if (!posthog.__loaded) return;
+      const currentId = posthog.get_distinct_id();
+      const targetId = currentId?.startsWith("invite:") ? currentId : email;
+
+      posthog.identify(targetId, setProps, {
+        first_identified_source: params.source,
+      });
     })
     .catch(() => {});
 }
