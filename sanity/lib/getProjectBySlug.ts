@@ -18,6 +18,11 @@ const PROJECT_BY_SLUG_QUERY = defineQuery(`
       durationSeconds,
       note
     },
+    associatedWith->{
+      _id,
+      companyName,
+      companyImage
+    },
     coreTech,
     year,
     platform,

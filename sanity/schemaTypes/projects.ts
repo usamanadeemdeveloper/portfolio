@@ -118,6 +118,15 @@ export const projects = defineType({
     },
 
     {
+      name: "associatedWith",
+      title: "Associated With",
+      type: "reference",
+      to: [{ type: "experience" }],
+      description:
+        "The company this project belongs to. Shows its logo and name on the card and the project page. Leave empty to hide it.",
+    },
+
+    {
       name: "coreTech",
       title: "Core Tech",
       type: "string",

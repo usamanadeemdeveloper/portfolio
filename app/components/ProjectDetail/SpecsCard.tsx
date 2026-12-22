@@ -1,4 +1,5 @@
 import { ArrowTrendingUpIcon } from "@heroicons/react/24/outline";
+import ProjectCompany from "@/app/components/ProjectCompany";
 import { PROJECT_BY_SLUG_QUERY_RESULT } from "@/sanity.types";
 
 type Props = {
@@ -9,6 +10,7 @@ export default function SpecsCard({ project }: Props) {
   const impactMetrics = project.impactMetrics?.filter(Boolean);
 
   if (
+    !project.associatedWith &&
     !project.coreTech &&
     !project.year &&
     !project.platform &&
@@ -24,6 +26,15 @@ export default function SpecsCard({ project }: Props) {
       </h3>
 
       <div className="bg-white/[0.02] border border-white/5 rounded-3xl p-8 space-y-6">
+        {project.associatedWith && (
+          <div>
+            <p className="text-[10px] text-white/20 uppercase tracking-widest font-bold mb-2">
+              Associated With
+            </p>
+            <ProjectCompany company={project.associatedWith} size="md" />
+          </div>
+        )}
+
         {project.coreTech && (
           <div>
             <p className="text-[10px] text-white/20 uppercase tracking-widest font-bold mb-1">
