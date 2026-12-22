@@ -1,5 +1,6 @@
 "use client";
 
+import ProjectCompany from "@/app/components/ProjectCompany";
 import ProjectStatusBadge from "@/app/components/ProjectStatusBadge";
 import { getProjectLink } from "@/app/lib/projectLink";
 import { PROJECT_BY_SLUG_QUERY_RESULT } from "@/sanity.types";
@@ -26,7 +27,12 @@ export default function HeroSection({ project }: Props) {
           <div className="h-px flex-1 bg-white/5" />
           <ProjectStatusBadge kind={getProjectLink(project).kind} />
         </div>
-        <h1 className="text-4xl sm:text-6xl font-bold mb-6">{project.title}</h1>
+        <h1 className="text-4xl sm:text-6xl font-bold mb-5">{project.title}</h1>
+        <ProjectCompany
+          company={project.associatedWith}
+          size="md"
+          className="mb-6"
+        />
         <p className="text-white/60 max-w-3xl mb-10 leading-relaxed text-lg">
           {project.seoDescription || "No description available"}
         </p>
