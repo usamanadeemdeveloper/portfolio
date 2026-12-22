@@ -13,6 +13,11 @@ const PROJECTS_QUERY = defineQuery(`
     status,
     images,
     "hasDemoVideo": defined(demoVideo.asset),
+    associatedWith->{
+      _id,
+      companyName,
+      companyImage
+    },
     impactMetrics,
     technologies[]->{
       _id,

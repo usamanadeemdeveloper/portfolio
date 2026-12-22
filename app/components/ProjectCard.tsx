@@ -2,6 +2,7 @@
 
 import { ArrowRightIcon, ArrowTrendingUpIcon } from "@heroicons/react/24/outline";
 import { PlayIcon } from "@heroicons/react/24/solid";
+import ProjectCompany from "@/app/components/ProjectCompany";
 import ProjectLinkButton from "@/app/components/ProjectLinkButton";
 import ProjectStatusBadge from "@/app/components/ProjectStatusBadge";
 import { getProjectLink } from "@/app/lib/projectLink";
@@ -120,6 +121,8 @@ function ProjectCard({ project, index, cardsPerView }: ProjectCardProps) {
             <h3 className="hidden md:block text-3xl sm:text-4xl font-bold text-white mb-4 md:group-hover:text-blue-400 transition-colors duration-300">
               {project.title}
             </h3>
+
+            <ProjectCompany company={project.associatedWith} className="mb-4" />
 
             <p className="text-white/40 text-sm sm:text-base leading-relaxed mb-5 line-clamp-2 font-medium">
               {project.seoDescription || project.summary}

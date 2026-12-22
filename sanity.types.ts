@@ -103,6 +103,13 @@ export type SkillReference = {
   [internalGroqTypeReferenceTo]?: "skill";
 };
 
+export type ExperienceReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "experience";
+};
+
 export type Projects = {
   _id: string;
   _type: "projects";
@@ -143,6 +150,7 @@ export type Projects = {
   linkToBuild?: string;
   status?: "live" | "paused" | "private";
   featuredOrder?: number;
+  associatedWith?: ExperienceReference;
   coreTech?: string;
   year?: number;
   platform?: string;
@@ -365,6 +373,7 @@ export type AllSanitySchemaTypes =
   | SanityImageHotspot
   | SanityFileAssetReference
   | SkillReference
+  | ExperienceReference
   | Projects
   | Slug
   | Social
@@ -503,7 +512,7 @@ export type PAGE_INFO_QUERY_RESULT = {
 
 // Source: sanity/lib/getProjectBySlug.ts
 // Variable: PROJECT_BY_SLUG_QUERY
-// Query: *[_type == "projects" && slug.current == $slug][0] {    _id,    title,    slug,    summary,    linkToBuild,    status,    seoDescription,    images,    demoVideo {      "url": asset->url,      poster,      durationSeconds,      note    },    coreTech,    year,    platform,    impactMetrics,    technologies[]->{      _id,      title,      image    }  }
+// Query: *[_type == "projects" && slug.current == $slug][0] {    _id,    title,    slug,    summary,    linkToBuild,    status,    seoDescription,    images,    demoVideo {      "url": asset->url,      poster,      durationSeconds,      note    },    associatedWith->{      _id,      companyName,      companyImage    },    coreTech,    year,    platform,    impactMetrics,    technologies[]->{      _id,      title,      image    }  }
 export type PROJECT_BY_SLUG_QUERY_RESULT = {
   _id: string;
   title: string | null;
@@ -532,6 +541,17 @@ export type PROJECT_BY_SLUG_QUERY_RESULT = {
     durationSeconds: number | null;
     note: string | null;
   } | null;
+  associatedWith: {
+    _id: string;
+    companyName: string | null;
+    companyImage: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+  } | null;
   coreTech: string | null;
   year: number | null;
   platform: string | null;
@@ -551,7 +571,7 @@ export type PROJECT_BY_SLUG_QUERY_RESULT = {
 
 // Source: sanity/lib/getProjects.ts
 // Variable: PROJECTS_QUERY
-// Query: *[_type == "projects"] | order(coalesce(featuredOrder, 9999) asc, year desc, _createdAt desc) {    _id,    title,    slug,    summary,    seoDescription,    linkToBuild,    status,    images,    "hasDemoVideo": defined(demoVideo.asset),    impactMetrics,    technologies[]->{      _id,      title,      image    }  }
+// Query: *[_type == "projects"] | order(coalesce(featuredOrder, 9999) asc, year desc, _createdAt desc) {    _id,    title,    slug,    summary,    seoDescription,    linkToBuild,    status,    images,    "hasDemoVideo": defined(demoVideo.asset),    associatedWith->{      _id,      companyName,      companyImage    },    impactMetrics,    technologies[]->{      _id,      title,      image    }  }
 export type PROJECTS_QUERY_RESULT = Array<{
   _id: string;
   title: string | null;
@@ -569,6 +589,17 @@ export type PROJECTS_QUERY_RESULT = Array<{
     _key: string;
   }> | null;
   hasDemoVideo: false | true;
+  associatedWith: {
+    _id: string;
+    companyName: string | null;
+    companyImage: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+  } | null;
   impactMetrics: Array<string> | null;
   technologies: Array<{
     _id: string;
@@ -652,8 +683,8 @@ declare module "@sanity/client" {
     '\n  *[_type == "agentProfile"][0]{\n    _id,\n    title,\n    preferencesNotes,\n    customFaqs[]{\n      category,\n      question,\n      answer\n    }\n  }\n': AGENT_PROFILE_QUERY_RESULT;
     '\n  *[_type == "experience"] | order(\n    isCurrentlyWorkingHere desc, \n    dateEnded desc, \n    dateStarted desc\n  ) {\n    _id,\n    jobTitle,\n    companyName,\n    companyImage,\n    dateStarted,\n    dateEnded,\n    isCurrentlyWorkingHere,\n    points,\n    technologies[]->{\n      _id,\n      image,\n      title,\n      progress,\n    }\n  }\n': EXPERIENCE_QUERY_RESULT;
     '*[_type == "pageInfo"][0]': PAGE_INFO_QUERY_RESULT;
-    '\n  *[_type == "projects" && slug.current == $slug][0] {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    status,\n    seoDescription,\n    images,\n    demoVideo {\n      "url": asset->url,\n      poster,\n      durationSeconds,\n      note\n    },\n    coreTech,\n    year,\n    platform,\n    impactMetrics,\n    technologies[]->{\n      _id,\n      title,\n      image\n    }\n  }\n': PROJECT_BY_SLUG_QUERY_RESULT;
-    '\n  *[_type == "projects"] | order(coalesce(featuredOrder, 9999) asc, year desc, _createdAt desc) {\n    _id,\n    title,\n    slug,\n    summary,\n    seoDescription,\n    linkToBuild,\n    status,\n    images,\n    "hasDemoVideo": defined(demoVideo.asset),\n    impactMetrics,\n    technologies[]->{\n      _id,\n      title,\n      image\n    }\n  }\n': PROJECTS_QUERY_RESULT;
+    '\n  *[_type == "projects" && slug.current == $slug][0] {\n    _id,\n    title,\n    slug,\n    summary,\n    linkToBuild,\n    status,\n    seoDescription,\n    images,\n    demoVideo {\n      "url": asset->url,\n      poster,\n      durationSeconds,\n      note\n    },\n    associatedWith->{\n      _id,\n      companyName,\n      companyImage\n    },\n    coreTech,\n    year,\n    platform,\n    impactMetrics,\n    technologies[]->{\n      _id,\n      title,\n      image\n    }\n  }\n': PROJECT_BY_SLUG_QUERY_RESULT;
+    '\n  *[_type == "projects"] | order(coalesce(featuredOrder, 9999) asc, year desc, _createdAt desc) {\n    _id,\n    title,\n    slug,\n    summary,\n    seoDescription,\n    linkToBuild,\n    status,\n    images,\n    "hasDemoVideo": defined(demoVideo.asset),\n    associatedWith->{\n      _id,\n      companyName,\n      companyImage\n    },\n    impactMetrics,\n    technologies[]->{\n      _id,\n      title,\n      image\n    }\n  }\n': PROJECTS_QUERY_RESULT;
     '*[_type == "skill"]': SKILLS_QUERY_RESULT;
     '*[_type == "social"]': SOCIALS_QUERY_RESULT;
     '\n  *[_type == "testimonial" && approved == true] | order(coalesce(featuredOrder, 999) asc, _createdAt desc) {\n    _id,\n    name,\n    role,\n    company,\n    quote,\n    avatar,\n    project->{\n      _id,\n      title,\n      slug\n    },\n    projects[]->{\n      _id,\n      title,\n      slug\n    }\n  }\n': TESTIMONIALS_QUERY_RESULT;
