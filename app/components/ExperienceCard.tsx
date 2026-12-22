@@ -54,7 +54,7 @@ function ExperienceCard({ experience }: ExperienceCardProps) {
           <div className="flex flex-col sm:flex-row items-start gap-5 sm:gap-8">
             {experience.companyImage && (
               <motion.div
-                className="relative flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/[0.05] border border-white/10 p-2 sm:p-3 shadow-inner"
+                className="relative flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 overflow-hidden rounded-2xl border border-white/10 shadow-lg shadow-black/20"
                 whileHover={{ scale: 1.08 }}
                 transition={{ duration: 0.3 }}
               >
@@ -64,7 +64,7 @@ function ExperienceCard({ experience }: ExperienceCardProps) {
                   fill
                   unoptimized
                   sizes="(max-width: 640px) 64px, 80px"
-                  className="object-contain p-2 grayscale-0 md:grayscale md:group-hover:grayscale-0 transition-all duration-700"
+                  className="bg-white object-cover grayscale-0 md:grayscale md:group-hover:grayscale-0 transition-all duration-700"
                 />
               </motion.div>
             )}

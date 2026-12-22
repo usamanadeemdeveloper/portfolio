@@ -11,12 +11,14 @@ type Props = {
   company: PROJECTS_QUERY_RESULT[number]["associatedWith"];
   size?: keyof typeof SIZES;
   className?: string;
+  hasVisibleLabel?: boolean;
 };
 
 export default function ProjectCompany({
   company,
   size = "sm",
   className = "",
+  hasVisibleLabel = false,
 }: Props) {
   if (!company?.companyName) return null;
   const { box, text } = SIZES[size];
@@ -25,7 +27,7 @@ export default function ProjectCompany({
     <p className={`flex items-center gap-2.5 font-bold ${text} ${className}`}>
       {company.companyImage && (
         <span
-          className={`relative shrink-0 overflow-hidden border border-white/10 bg-white ${box}`}
+          className={`relative shrink-0 overflow-hidden border border-white/10 ${box}`}
         >
           <Image
             src={urlFor(company.companyImage).width(96).auto("format").url()}
@@ -33,11 +35,11 @@ export default function ProjectCompany({
             fill
             unoptimized
             sizes="36px"
-            className="object-contain"
+            className="bg-white object-cover"
           />
         </span>
       )}
-      {size === "sm" && <span className="sr-only">Associated with</span>}
+      {!hasVisibleLabel && <span className="sr-only">Associated with</span>}
       {company.companyName}
     </p>
   );

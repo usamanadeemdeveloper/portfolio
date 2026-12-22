@@ -31,7 +31,11 @@ export default function SpecsCard({ project }: Props) {
             <p className="text-[10px] text-white/20 uppercase tracking-widest font-bold mb-2">
               Associated With
             </p>
-            <ProjectCompany company={project.associatedWith} size="md" />
+            <ProjectCompany
+              company={project.associatedWith}
+              size="md"
+              hasVisibleLabel
+            />
           </div>
         )}
 
