@@ -1,6 +1,10 @@
 "use client";
 
-import { ArrowTrendingUpIcon } from "@heroicons/react/24/outline";
+import { ArrowRightIcon, ArrowTrendingUpIcon } from "@heroicons/react/24/outline";
+import { PlayIcon } from "@heroicons/react/24/solid";
+import ProjectLinkButton from "@/app/components/ProjectLinkButton";
+import ProjectStatusBadge from "@/app/components/ProjectStatusBadge";
+import { getProjectLink } from "@/app/lib/projectLink";
 import { PROJECTS_QUERY_RESULT } from "@/sanity.types";
 import { isGif, urlFor } from "@/sanity/lib/image";
 import { motion } from "framer-motion";
@@ -24,6 +28,8 @@ function ProjectCard({ project, index, cardsPerView }: ProjectCardProps) {
   const caseStudyHref = project.slug?.current
     ? `/projects/${project.slug.current}`
     : null;
+
+  const link = getProjectLink(project);
 
   return (
     <div
@@ -63,12 +69,21 @@ function ProjectCard({ project, index, cardsPerView }: ProjectCardProps) {
                     sizes="(max-width: 1024px) 100vw, 50vw"
                   />
                   {/* Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-70" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent md:from-black/60 md:via-black/15" />
 
                   {/* Glass Badge */}
-                  <div className="absolute top-4 right-4 bg-white/10 backdrop-blur-md border border-white/10 px-4 py-2 rounded-full opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all duration-500">
-                    <p className="text-[10px] text-white font-bold uppercase tracking-widest">
-                      Case Study
+                  <div
+                    className={`absolute top-4 right-4 bg-slate-950/60 backdrop-blur-md border border-white/15 px-4 py-2 rounded-full transition-all duration-500 ${
+                      project.hasDemoVideo
+                        ? ""
+                        : "md:opacity-0 md:group-hover:opacity-100"
+                    }`}
+                  >
+                    <p className="flex items-center gap-1.5 text-[10px] text-white font-bold uppercase tracking-widest">
+                      {project.hasDemoVideo && (
+                        <PlayIcon className="h-3 w-3 text-blue-400" aria-hidden />
+                      )}
+                      {project.hasDemoVideo ? "Case Study + Video" : "Case Study"}
                     </p>
                   </div>
 
@@ -77,9 +92,15 @@ function ProjectCard({ project, index, cardsPerView }: ProjectCardProps) {
                     <h3 className="text-xl font-bold text-white mb-1 truncate">
                       {project.title}
                     </h3>
-                    <p className="text-[10px] font-bold text-blue-400 uppercase tracking-[0.3em]">
-                      Project #{index + 1}
-                    </p>
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-[10px] font-bold text-blue-400 uppercase tracking-[0.3em]">
+                        Project #{index + 1}
+                      </p>
+                      <ProjectStatusBadge
+                        kind={link.kind}
+                        className="backdrop-blur-md"
+                      />
+                    </div>
                   </div>
                 </div>
               </motion.div>
@@ -88,11 +109,12 @@ function ProjectCard({ project, index, cardsPerView }: ProjectCardProps) {
 
           <div className="p-6 sm:p-8 lg:p-10 flex flex-col flex-1">
             {/* Desktop Header */}
-            <div className="hidden md:flex items-center gap-4 mb-6">
+            <div className="hidden md:flex min-h-7 items-center gap-4 mb-6">
               <span className="text-[10px] font-bold text-blue-500 uppercase tracking-[0.4em]">
                 #{index + 1} Selected Works
               </span>
               <div className="h-px flex-1 bg-white/5" />
+              <ProjectStatusBadge kind={link.kind} />
             </div>
 
             <h3 className="hidden md:block text-3xl sm:text-4xl font-bold text-white mb-4 md:group-hover:text-blue-400 transition-colors duration-300">
@@ -100,7 +122,7 @@ function ProjectCard({ project, index, cardsPerView }: ProjectCardProps) {
             </h3>
 
             <p className="text-white/40 text-sm sm:text-base leading-relaxed mb-5 line-clamp-2 font-medium">
-              {project.summary}
+              {project.seoDescription || project.summary}
             </p>
 
             {impactMetrics && impactMetrics.length > 0 && (
@@ -191,41 +213,46 @@ function ProjectCard({ project, index, cardsPerView }: ProjectCardProps) {
 
             {/* ACTIONS */}
             <div className="mt-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 sm:gap-6">
-              {caseStudyHref && (
+              {link.note && (
+                <p className="text-xs leading-relaxed text-white/50">
+                  {link.kind === "private" ? "No public link" : link.label}
+                </p>
+              )}
+
+              {caseStudyHref && !link.note && (
                 <Link
                   href={caseStudyHref}
-                  className="flex items-center gap-2 group/btn w-fit"
+                  className="group/btn flex w-fit items-center gap-2 whitespace-nowrap rounded-sm text-white/60 transition-colors duration-300 hover:text-blue-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400"
                 >
-                  <span className="text-white/50 text-[10px] font-bold uppercase tracking-[0.2em] border-b border-white/10 pb-1.5 md:group-hover:text-blue-400 md:group-hover:border-blue-400 transition-all duration-300">
-                    View Full Case Study
+                  <span className="border-b border-white/10 pb-1.5 text-[10px] font-bold uppercase tracking-[0.2em] transition-colors duration-300 group-hover/btn:border-blue-400">
+                    View Case Study
                   </span>
-                  <svg
-                    className="w-4 h-4 text-white/40 group-hover:translate-x-1 group-hover:text-blue-400 transition-all duration-300 -mt-1"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M17 8l4 4m0 0l-4 4m4-4H3"
-                    />
-                  </svg>
+                  <ArrowRightIcon
+                    className="-mt-1 h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1"
+                    aria-hidden
+                  />
                 </Link>
               )}
 
-              {/* LIVE PREVIEW */}
-              {project.linkToBuild && (
-                <motion.a
-                  href={project.linkToBuild}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileTap={{ scale: 0.95 }}
-                  className="bg-blue-600/20 backdrop-blur-md border border-blue-500/20 px-6 py-3 sm:px-8 sm:py-3 md:group-hover:bg-blue-600 text-white text-xs font-bold rounded-xl sm:rounded-2xl transition-all duration-500 shadow-xl shadow-blue-900/10 tracking-widest uppercase text-center"
+              <ProjectLinkButton
+                link={link}
+                title={project.title}
+                slug={project.slug?.current}
+                size="card"
+              />
+
+              {caseStudyHref && link.note && (
+                <Link
+                  href={caseStudyHref}
+                  className="group/btn inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-2xl border border-white/15 bg-white/[0.06] px-6 py-3.5 text-xs font-bold uppercase tracking-widest text-white transition-all duration-300 hover:border-blue-400/50 hover:bg-white/10 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400"
                 >
-                  Live Preview
-                </motion.a>
+                  Read Case Study
+                  <ArrowRightIcon
+                    className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1"
+                    strokeWidth={2}
+                    aria-hidden
+                  />
+                </Link>
               )}
             </div>
           </div>

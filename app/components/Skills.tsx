@@ -1,6 +1,6 @@
 "use client";
 
-import { GetSkillsResult } from "@/sanity.types";
+import { SKILLS_QUERY_RESULT } from "@/sanity.types";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -8,7 +8,7 @@ import Skill from "./Skill";
 import { useTechFilter } from "./TechFilterContext";
 
 type SkillsProps = {
-  skills: GetSkillsResult;
+  skills: SKILLS_QUERY_RESULT;
 };
 
 function Skills({ skills }: SkillsProps) {

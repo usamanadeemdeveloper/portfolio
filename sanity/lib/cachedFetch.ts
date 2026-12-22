@@ -1,7 +1,17 @@
 import type { QueryParams } from "next-sanity";
 import { client } from "./client";
 
-const serverClient = client.withConfig({ useCdn: false });
+// Local only: `SANITY_PREVIEW_DRAFTS=1 pnpm dev` shows unpublished Studio drafts.
+const previewDrafts =
+  process.env.NODE_ENV === "development" &&
+  process.env.SANITY_PREVIEW_DRAFTS === "1";
+
+const serverClient = client.withConfig({
+  useCdn: false,
+  ...(previewDrafts
+    ? { perspective: "drafts" as const, token: process.env.SANITY_API_TOKEN }
+    : {}),
+});
 
 export async function cachedSanityFetch<QueryResponse>({
   query,
@@ -15,9 +25,8 @@ export async function cachedSanityFetch<QueryResponse>({
   revalidate?: number;
 }): Promise<QueryResponse> {
   return serverClient.fetch<QueryResponse>(query, params, {
-    next: {
-      revalidate,
-      tags,
-    },
+    ...(previewDrafts
+      ? { cache: "no-store" as const }
+      : { next: { revalidate, tags } }),
   });
 }

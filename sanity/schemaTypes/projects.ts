@@ -32,6 +32,34 @@ export const projects = defineType({
     },
 
     {
+      name: "demoVideo",
+      title: "Demo Video",
+      type: "file",
+      description:
+        "Optional MP4. It appears at the top of the case study, and the project card shows that a video is available.",
+      options: { accept: "video/mp4" },
+      fields: [
+        {
+          name: "poster",
+          title: "Cover Image",
+          type: "image",
+          description: "Shown before the video plays. The first project image is used when empty.",
+        },
+        {
+          name: "durationSeconds",
+          title: "Length in Seconds",
+          type: "number",
+        },
+        {
+          name: "note",
+          title: "Note",
+          type: "string",
+          description: "Optional line under the video, e.g. how it was recorded.",
+        },
+      ],
+    },
+
+    {
       name: "summary",
       title: "Project Summary",
       type: "text",
@@ -60,6 +88,33 @@ export const projects = defineType({
       name: "linkToBuild",
       title: "Link to Build",
       type: "url",
+      description:
+        "The live site, GitHub or Agensi link. The button text adapts to it. Leave empty for private projects.",
+    },
+
+    {
+      name: "status",
+      title: "Project Status",
+      type: "string",
+      description:
+        "Paused and Private hide the link and show a badge instead. Switch back to Live and the button returns.",
+      options: {
+        list: [
+          { title: "Live: the link works", value: "live" },
+          { title: "Paused: demo is offline for now", value: "paused" },
+          { title: "Private: no public link", value: "private" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "live",
+    },
+
+    {
+      name: "featuredOrder",
+      title: "Display Order",
+      type: "number",
+      description:
+        "Lower numbers come first. Projects without a number follow, newest first.",
     },
 
     {

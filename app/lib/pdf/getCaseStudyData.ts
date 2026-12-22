@@ -7,16 +7,18 @@ import getExperience from "@/sanity/lib/getExperience";
 import getSkills from "@/sanity/lib/getSkills";
 import getSocials from "@/sanity/lib/getSocials";
 import { sanitizeHttpUrl } from "@/app/lib/urlUtils";
+import { getProjectLink } from "@/app/lib/projectLink";
 import { SITE_URL } from "@/app/lib/siteConfig";
 import { CaseStudyData, CaseStudyProject } from "./types";
 
 const CASE_STUDY_PROJECTS_QUERY = defineQuery(`
-  *[_type == "projects" && (!defined($slug) || slug.current == $slug)] | order(year desc, _createdAt desc) {
+  *[_type == "projects" && (!defined($slug) || slug.current == $slug)] | order(coalesce(featuredOrder, 9999) asc, year desc, _createdAt desc) {
     _id,
     title,
     slug,
     summary,
     linkToBuild,
+    status,
     coreTech,
     year,
     platform,
@@ -77,9 +79,9 @@ export async function getCaseStudyData(
   const projects: CaseStudyProject[] = await Promise.all(
     rawProjects.map(async (project) => {
       const slug = project.slug?.current || "";
-      const safeLink = sanitizeHttpUrl(project.linkToBuild);
+      const link = getProjectLink(project);
       const qrTargetUrl =
-        safeLink || (slug ? `${siteUrl}/projects/${slug}` : siteUrl);
+        link.href || (slug ? `${siteUrl}/projects/${slug}` : siteUrl);
 
       const imageUrls = (project.images ?? [])
         .slice(0, 3)
@@ -95,7 +97,7 @@ export async function getCaseStudyData(
         title: project.title ? String(project.title) : "Untitled Project",
         slug,
         summary: project.summary ? String(project.summary) : "",
-        linkToBuild: safeLink,
+        link,
         coreTech: project.coreTech ? String(project.coreTech) : undefined,
         year:
           typeof project.year === "number"

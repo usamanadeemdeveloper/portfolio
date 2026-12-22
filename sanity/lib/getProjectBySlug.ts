@@ -9,8 +9,15 @@ const PROJECT_BY_SLUG_QUERY = defineQuery(`
     slug,
     summary,
     linkToBuild,
+    status,
     seoDescription,
     images,
+    demoVideo {
+      "url": asset->url,
+      poster,
+      durationSeconds,
+      note
+    },
     coreTech,
     year,
     platform,

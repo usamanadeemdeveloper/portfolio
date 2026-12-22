@@ -3,10 +3,10 @@ import { trackCaseStudyPdfDownloaded } from "@/app/lib/analytics";
 import { DocumentArrowDownIcon } from "@heroicons/react/24/outline";
 import { SocialIcon } from "react-social-icons";
 import Link from "next/link";
-import { GetSocialsResult } from "@/sanity.types";
+import { SOCIALS_QUERY_RESULT } from "@/sanity.types";
 
 type HeaderProps = {
-  socials: GetSocialsResult;
+  socials: SOCIALS_QUERY_RESULT;
 };
 
 function Header({ socials }: HeaderProps) {

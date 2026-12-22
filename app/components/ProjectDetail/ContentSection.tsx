@@ -1,5 +1,6 @@
 import MarkdownContent from "@/app/components/MarkdownContent";
 import MotionFade from "@/app/components/MotionFade";
+import DemoVideoCard from "./DemoVideoCard";
 import LinksCard from "./LinksCard";
 import SpecsCard from "./SpecsCard";
 import GalleryCard from "./GalleryCard";
@@ -12,7 +13,9 @@ type Props = {
 export default function ContentSection({ project }: Props) {
   return (
     <MotionFade className="grid lg:grid-cols-3 gap-16 pb-24">
-      <div className="lg:col-span-2 space-y-10">
+      <div className="min-w-0 lg:col-span-2 space-y-10">
+        <DemoVideoCard project={project} />
+
         <div className="space-y-4">
           <h2 className="text-3xl sm:text-5xl font-bold text-white">
             About the Project
