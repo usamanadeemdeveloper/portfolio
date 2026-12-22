@@ -1,6 +1,6 @@
 "use client";
 
-import { GetPageInfoResult } from "@/sanity.types";
+import { PAGE_INFO_QUERY_RESULT } from "@/sanity.types";
 import { EnvelopeIcon, MapPinIcon, PhoneIcon } from "@heroicons/react/16/solid";
 import {
   ArrowUpRightIcon,
@@ -12,7 +12,7 @@ import { motion } from "framer-motion";
 import { useContactForm } from "@/app/hooks/useContactForm";
 
 type ContactMeProps = {
-  pageInfo: GetPageInfoResult;
+  pageInfo: PAGE_INFO_QUERY_RESULT;
 };
 
 function ContactMe({ pageInfo }: ContactMeProps) {

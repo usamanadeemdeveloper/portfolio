@@ -1,6 +1,16 @@
 import { fetchSanityData } from "@/sanity/lib/fetchSanityData";
 import getAgentProfile from "@/sanity/lib/getAgentProfile";
+import {
+  getProjectLink,
+  type ProjectLinkKind,
+} from "@/app/lib/projectLink";
 import { SITE_URL } from "@/app/lib/siteConfig";
+
+const AI_LINK_LABELS: Partial<Record<ProjectLinkKind, string>> = {
+  live: "Live URL",
+  code: "Source Code",
+  store: "Available on Agensi",
+};
 
 function formatExperienceDate(dateStr?: string | null): string {
   if (!dateStr) return "";
@@ -110,7 +120,15 @@ export async function buildPortfolioContext(): Promise<{
           `  Single-Project PDF: /api/case-study?slug=${slug}&download=1`
         );
       }
-      if (proj.linkToBuild) lines.push(`  Live URL: ${proj.linkToBuild}`);
+      if (slug && proj.hasDemoVideo) {
+        lines.push(`  Demo Video: plays on the case study page`);
+      }
+      const link = getProjectLink(proj);
+      if (link.href) {
+        lines.push(`  ${AI_LINK_LABELS[link.kind] ?? "Link"}: ${link.href}`);
+      } else if (link.label) {
+        lines.push(`  Availability: ${link.label} (no public link)`);
+      }
       if (techs) lines.push(`  Tech Stack: ${techs}`);
       if (proj.impactMetrics && proj.impactMetrics.length > 0) {
         lines.push(`  Impact & Outcomes: ${proj.impactMetrics.join(" | ")}`);

@@ -41,6 +41,9 @@ sw.addEventListener("fetch", (event) => {
     // 2. SKIP: Sanity API and Live Events
     if (url.hostname.includes("api.sanity.io"))
         return;
+    // Videos stream in byte ranges, which the cache can't store
+    if (request.destination === "video" || request.headers.has("range"))
+        return;
     // 3. SKIP: Development/HMR requests
     if (url.pathname.includes("_next/webpack-hmr") ||
         url.pathname.includes("hot-update") ||

@@ -1,4 +1,4 @@
-import { GetPageInfoResult, GetSocialsResult } from "@/sanity.types";
+import { PAGE_INFO_QUERY_RESULT, SOCIALS_QUERY_RESULT } from "@/sanity.types";
 import { urlFor } from "@/sanity/lib/image";
 import {
   DEFAULT_DESCRIPTION,
@@ -8,8 +8,8 @@ import {
 import { isExternalHttpUrl } from "@/app/lib/urlUtils";
 
 type PersonStructuredDataProps = {
-  pageInfo: GetPageInfoResult;
-  socials: GetSocialsResult;
+  pageInfo: PAGE_INFO_QUERY_RESULT;
+  socials: SOCIALS_QUERY_RESULT;
 };
 
 export default function PersonStructuredData({

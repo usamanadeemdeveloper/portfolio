@@ -29,6 +29,16 @@ export const markdownComponents: Components = {
       {children}
     </blockquote>
   ),
+  a: ({ href, children }) => (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-blue-400 underline decoration-blue-400/40 underline-offset-4 transition-colors hover:text-blue-300 hover:decoration-blue-300"
+    >
+      {children}
+    </a>
+  ),
   hr: () => <hr className="border-white/10 my-8" />,
   code: ({ children }) => (
     <code className="bg-white/10 text-blue-300 px-2 py-0.5 rounded text-sm font-mono">

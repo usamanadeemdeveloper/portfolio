@@ -1,9 +1,16 @@
 import React from "react";
 import { Image as PdfImage, Link, Page, Text, View } from "@react-pdf/renderer";
+import type { ProjectLinkKind } from "@/app/lib/projectLink";
 import { CaseStudyProject } from "../types";
 import { markdownToBlocks, truncateAtWord } from "../markdownToBlocks";
 import { styles } from "../styles";
 import { PdfFooter } from "./PdfFooter";
+
+const QR_LABELS: Partial<Record<ProjectLinkKind, string>> = {
+  live: "Scan for Live Site",
+  code: "Scan for Code",
+  store: "Scan for Agensi",
+};
 
 function ProjectImageGrid({ imageUrls }: { imageUrls: string[] }) {
   if (imageUrls.length === 0) return null;
@@ -98,10 +105,14 @@ export function ProjectCaseStudyPage({
           )}
         </View>
         <Text style={styles.projectTitle}>{project.title}</Text>
-        {project.linkToBuild && (
-          <Link src={project.linkToBuild} style={styles.projectLink}>
-            {project.linkToBuild}
+        {project.link.href ? (
+          <Link src={project.link.href} style={styles.projectLink}>
+            {project.link.href}
           </Link>
+        ) : (
+          project.link.label && (
+            <Text style={styles.projectMeta}>{project.link.label}</Text>
+          )
         )}
       </View>
 
@@ -160,7 +171,7 @@ export function ProjectCaseStudyPage({
             <View style={styles.qrCard} wrap={false}>
               <PdfImage src={project.qrDataUrl} style={styles.qrImage} />
               <Text style={styles.qrLabel}>
-                {project.linkToBuild ? "Scan for Live Site" : "Scan Case Study"}
+                {QR_LABELS[project.link.kind] ?? "Scan Case Study"}
               </Text>
               <Text style={styles.qrHint}>
                 {project.slug ? `/projects/${project.slug}` : siteUrl}

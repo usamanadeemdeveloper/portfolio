@@ -171,7 +171,7 @@ function Projects({ projects }: ProjectsProps) {
                   exit={{ opacity: 0, y: 4 }}
                   className="text-[9px] uppercase tracking-[0.3em] text-white/20 font-bold"
                 >
-                  Paused
+                  Autoplay paused
                 </motion.p>
               )}
             </AnimatePresence>

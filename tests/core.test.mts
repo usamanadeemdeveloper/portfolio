@@ -6,6 +6,8 @@ import {
   createModerationToken,
   verifyModerationToken,
 } from "../app/lib/testimonials/moderationToken.ts";
+import { formatDuration } from "../app/lib/formatDuration.ts";
+import { getProjectLink } from "../app/lib/projectLink.ts";
 import { parseAgentMessage } from "../app/components/AiAssistant/agentMessageParser.ts";
 
 describe("reserved owner email guard", () => {
@@ -77,4 +79,49 @@ describe("in-memory IP rate limiter", () => {
     }
     assert.equal(isRateLimited(ip), true);
   });
+});
+
+describe("project links", () => {
+  const demo = "https://demo.vercel.app";
+
+  it("picks the button from the URL", () => {
+    const kindOf = (linkToBuild: string) => getProjectLink({ linkToBuild }).kind;
+    assert.equal(kindOf(demo), "live");
+    assert.equal(kindOf("https://github.com/supabase/supabase/pull/1"), "code");
+    assert.equal(kindOf("https://www.agensi.io/skills/x"), "store");
+    assert.equal(kindOf("https://notgithub.com"), "live");
+  });
+
+  it("hides the link while paused or private and restores it when live", () => {
+    const paused = getProjectLink({ linkToBuild: demo, status: "paused" });
+    assert.equal(paused.kind, "paused");
+    assert.equal(paused.href, null);
+
+    const hidden = getProjectLink({ linkToBuild: demo, status: "private" });
+    assert.equal(hidden.kind, "private");
+    assert.equal(hidden.href, null);
+
+    const live = getProjectLink({ linkToBuild: demo, status: "live" });
+    assert.equal(live.href, `${demo}/`);
+  });
+
+  it("never opens placeholder, unsafe or missing links", () => {
+    for (const linkToBuild of [
+      "https://private-comapany-project-no-link",
+      "https://private-company-project.com",
+      "javascript:alert(1)",
+      "not a url",
+      null,
+    ]) {
+      assert.equal(getProjectLink({ linkToBuild }).href, null);
+    }
+  });
+});
+
+it("formatDuration shows lengths the way video players do", () => {
+  assert.equal(formatDuration(194.7), "3:14");
+  assert.equal(formatDuration(673), "11:13");
+  assert.equal(formatDuration(5), "0:05");
+  assert.equal(formatDuration(0), null);
+  assert.equal(formatDuration(null), null);
 });

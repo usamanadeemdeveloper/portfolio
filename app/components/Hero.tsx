@@ -1,6 +1,6 @@
 "use client";
 
-import { GetPageInfoResult } from "@/sanity.types";
+import { PAGE_INFO_QUERY_RESULT } from "@/sanity.types";
 import { urlFor } from "@/sanity/lib/image";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -13,7 +13,7 @@ const BackgroundCircles = dynamic(() => import("./BackgroundCircles"), {
 });
 
 type HeroProps = {
-  pageInfo: GetPageInfoResult;
+  pageInfo: PAGE_INFO_QUERY_RESULT;
 };
 
 const sections = ["about", "experience", "skills", "projects"] as const;

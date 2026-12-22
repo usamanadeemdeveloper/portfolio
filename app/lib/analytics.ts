@@ -1,5 +1,6 @@
 "use client";
 
+import type { ProjectLinkKind } from "./projectLink";
 import type { ReferralProfile } from "./referrals";
 
 function isPostHogEnabled(): boolean {
@@ -106,11 +107,17 @@ export function trackAiQuestionAsked(promptLength: number) {
 export function trackProjectLiveClicked(params: {
   title?: string | null;
   slug?: string | null;
+  kind?: ProjectLinkKind;
 }) {
   captureEvent("project_live_clicked", {
+    ...(params.kind ? { link_kind: params.kind } : {}),
     ...(params.title ? { title: params.title } : {}),
     ...(params.slug ? { slug: params.slug } : {}),
   });
+}
+
+export function trackDemoVideoPlayed(slug?: string | null) {
+  captureEvent("demo_video_played", slug ? { slug } : {});
 }
 
 export function trackContactFormSubmitted(params: { prefilledByAi: boolean }) {

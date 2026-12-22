@@ -1,12 +1,12 @@
 "use client";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { GetPageInfoResult } from "@/sanity.types";
+import { PAGE_INFO_QUERY_RESULT } from "@/sanity.types";
 import { urlFor } from "@/sanity/lib/image";
 import { useCountUp } from "@/app/hooks/useCountUp";
 
 type AboutProps = {
-  pageInfo: GetPageInfoResult;
+  pageInfo: PAGE_INFO_QUERY_RESULT;
 };
 
 function About({ pageInfo }: AboutProps) {

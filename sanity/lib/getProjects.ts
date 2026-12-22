@@ -3,13 +3,16 @@ import type { PROJECTS_QUERY_RESULT } from "@/sanity.types";
 import { cachedSanityFetch } from "./cachedFetch";
 
 const PROJECTS_QUERY = defineQuery(`
-  *[_type == "projects"] {
+  *[_type == "projects"] | order(coalesce(featuredOrder, 9999) asc, year desc, _createdAt desc) {
     _id,
     title,
     slug,
     summary,
+    seoDescription,
     linkToBuild,
+    status,
     images,
+    "hasDemoVideo": defined(demoVideo.asset),
     impactMetrics,
     technologies[]->{
       _id,

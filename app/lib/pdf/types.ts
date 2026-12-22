@@ -1,3 +1,5 @@
+import type { ProjectLink } from "@/app/lib/projectLink";
+
 export type PdfBlock =
   | { type: "heading"; text: string }
   | { type: "bullet"; text: string }
@@ -8,7 +10,7 @@ export interface CaseStudyProject {
   title: string;
   slug: string;
   summary: string;
-  linkToBuild?: string | null;
+  link: ProjectLink;
   coreTech?: string | null;
   year?: number | null;
   platform?: string | null;
