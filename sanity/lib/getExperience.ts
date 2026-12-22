@@ -28,7 +28,7 @@ const EXPERIENCE_QUERY = defineQuery(`
 async function getExperience() {
   return cachedSanityFetch<EXPERIENCE_QUERY_RESULT>({
     query: EXPERIENCE_QUERY,
-    tags: ["experience"],
+    tags: ["experience", "skill"],
   });
 }
 

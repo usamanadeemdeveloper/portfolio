@@ -39,7 +39,7 @@ async function getProjectBySlug(slug: string) {
   return cachedSanityFetch<PROJECT_BY_SLUG_QUERY_RESULT>({
     query: PROJECT_BY_SLUG_QUERY,
     params: { slug },
-    tags: ["projects"],
+    tags: ["projects", "skill", "experience"],
   });
 }
 

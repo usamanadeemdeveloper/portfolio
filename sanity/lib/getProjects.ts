@@ -30,7 +30,7 @@ const PROJECTS_QUERY = defineQuery(`
 async function getProjects() {
   return cachedSanityFetch<PROJECTS_QUERY_RESULT>({
     query: PROJECTS_QUERY,
-    tags: ["projects"],
+    tags: ["projects", "skill", "experience"],
   });
 }
 
