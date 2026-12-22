@@ -13,6 +13,8 @@ const serverClient = client.withConfig({
     : {}),
 });
 
+// `tags` must list every document type the query reads, including types reached
+// through references (`->`), so the Studio webhook refreshes all of them.
 export async function cachedSanityFetch<QueryResponse>({
   query,
   params = {},

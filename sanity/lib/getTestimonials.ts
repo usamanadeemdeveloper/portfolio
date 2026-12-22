@@ -26,7 +26,7 @@ const TESTIMONIALS_QUERY = defineQuery(`
 async function getTestimonials() {
   return cachedSanityFetch<TESTIMONIALS_QUERY_RESULT>({
     query: TESTIMONIALS_QUERY,
-    tags: ["testimonial"],
+    tags: ["testimonial", "projects"],
   });
 }
 
